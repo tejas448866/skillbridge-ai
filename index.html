@@ -892,7 +892,7 @@ body.logged-in .dock,body.login-mode .dock{display:none}
       <div>
         <div class="card">
           <h3>📷 Proctoring</h3>
-          <video id="cam" autoplay muted playsinline></video>
+          <div style="position:relative"><video id="cam" autoplay muted playsinline></video><div id="camPlaceholder" style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:18px;color:#cbd5e1;background:linear-gradient(150deg,#111827,#1e1b4b);border-radius:12px">📷 Camera preview appears here.<br><small>Tap “Enable camera” in Step 2 and allow permission.</small></div></div>
           <p class="status" id="faceStatus">👁 Face detection: starts with the exam.</p>
           <p class="status" id="camStatus">Camera: <b>off</b> · Monitoring: <b>idle</b></p>
           <p class="status" id="tierStatus">Integrity tier: <b>—</b></p>
@@ -917,7 +917,7 @@ body.logged-in .dock,body.login-mode .dock{display:none}
       <span class="status" id="gapMeta"></span>
     </div>
     <div class="card"><div style="overflow-x:auto"><table id="gapTable"></table></div></div>
-    <div class="card" style="margin-top:16px"><h3>🚀 Your next actions, in priority order</h3><ul class="clean" id="gapActions"></ul></div>
+    <div class="card" style="margin-top:16px"><h3>🚀 Your next actions, in priority order</h3><ul class="clean" id="gapActions"></ul></div><div class="card" style="margin-top:16px"><h3>🗺️ Company roadmap — 12-week plan</h3><p class="status" id="roadmapMeta"></p><div id="companyRoadmap" style="margin-top:12px;display:grid;gap:10px"></div></div>
   </section>
 
   <!-- FACULTY -->
@@ -1270,15 +1270,24 @@ function updateStart(){$("#startBtn").disabled=!($("#consent").checked&&(exam.ca
 $("#consent").addEventListener("change",updateStart);
 $("#demoMode").addEventListener("change",updateStart);
 $("#camBtn").addEventListener("click",async()=>{
+ const camEl=$("#cam");
  try{
-   exam.stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
-   $("#cam").srcObject=exam.stream;exam.cameraOn=true;
-   $("#camStatus").innerHTML="Camera: <b>on</b> · Monitoring: <b>ready</b>";
+   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw new Error("unsupported");
+   exam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+   camEl.srcObject=exam.stream;camEl.muted=true;camEl.playsInline=true;
+   await camEl.play().catch(()=>{});
+   exam.cameraOn=true;
+   $("#camPlaceholder").style.display="none";
+   $("#camStatus").innerHTML="Camera: <b>on</b> · Monitoring: <b>ready</b> — you should see yourself above.";
    $("#camBtn").textContent="Camera on ✓";
- }catch(err){ $("#camStatus").innerHTML="Camera: <b>blocked/unavailable</b> — allow permission, or use demo mode (flagged)."; }
+   camEl.scrollIntoView({behavior:"smooth",block:"center"});
+ }catch(err){
+   exam.cameraOn=false;
+   $("#camPlaceholder").innerHTML="📷 Camera could not start.<br><small>Allow camera permission for this site in your browser settings, then tap Enable camera again. Or tick demo mode below (flagged).</small>";
+   $("#camStatus").innerHTML="Camera: <b>blocked/unavailable</b> ("+(err&&err.name?err.name:"error")+") — allow permission, or use demo mode (flagged)."; }
  updateStart();
 });
-$("#fsBtn").addEventListener("click",()=>document.documentElement.requestFullscreen().catch(()=>{}));
+$("#fsBtn").addEventListener("click",()=>(document.documentElement.requestFullscreen?document.documentElement.requestFullscreen().catch(()=>{}):Promise.resolve()));
 
 /* profile persistence */
 ["pfName","pfCollege","pfBranch","pfId"].forEach(id=>{
@@ -1412,7 +1421,7 @@ $("#submitAnswerBtn").onclick=async()=>{
 };
 
 $("#startBtn").addEventListener("click",()=>{
- exam.running=true;exam.events=[];document.documentElement.requestFullscreen().catch(()=>{});exam.seconds=2700;exam.submitted={};
+ exam.running=true;exam.events=[];(document.documentElement.requestFullscreen?document.documentElement.requestFullscreen().catch(()=>{}):Promise.resolve());exam.seconds=2700;exam.submitted={};
  const q2=Math.random()<0.5?QBANK[1]:QBANK[2]; /* question-bank draw */
  exam.questions=[QBANK[0],q2,QBANK[3]];
  exam.answers=JSON.parse(localStorage.getItem("skillbridge-exam-draft")||"{}");
@@ -1571,7 +1580,11 @@ function renderGap(){
  $("#gapActions").innerHTML=todo.length
    ?todo.map((r,i)=>`<li><b>${i+1}. ${r.skill}</b> (${TIER_LABEL[TIERS[r.skill]]}, −${r.gap} pts) — ${ACTIONS[r.skill]}. <i>Why: ${state.company} screens for this. How to prove: add it to your passport via a re-assessment.</i></li>`).join("")
    :`<li>✅ You meet every ${state.company} bar we track. Next: mock interviews + a differentiator project.</li>`;
+ const weeks=[["Weeks 1–2","Foundations sprint",todo[0]?todo[0].skill:"Core revision"],["Weeks 3–4","Weakest-skill deep dive",todo[1]?todo[1].skill:(todo[0]?todo[0].skill:"Timed practice")],["Weeks 5–6","Build proof project",track().name+" portfolio project"],["Weeks 7–8","Company pattern practice",state.company+" OA + interview pattern"],["Weeks 9–10","Mock interviews","Technical + HR mocks with feedback"],["Weeks 11–12","Verify & apply","Re-assessment, passport update, apply"]];
+ $("#roadmapMeta").innerHTML=`Personalised for <b>${state.company}</b> · ${track().name} · based on your ${state.verified?"verified":"current"} scores. Tick items on the dashboard as you finish each week.`;
+ $("#companyRoadmap").innerHTML=weeks.map((w,i)=>`<div style="display:flex;gap:14px;align-items:flex-start;background:#f6f8ff;border:1px solid var(--line);border-radius:14px;padding:14px 16px"><b style="background:linear-gradient(135deg,#4f46e5,#0d9488);color:#fff;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;flex:none">${i+1}</b><span><b>${w[0]} · ${w[1]}</b><br><span style="color:var(--muted)">Focus: ${w[2]}${todo[i]&&i<2?" — "+ACTIONS[todo[i].skill]:""}</span></span></div>`).join("");
 }
+
 $("#gapBtn").addEventListener("click",renderGap);
 $("#companySel").addEventListener("change",renderGap);
 $("#roleSel").addEventListener("change",renderGap);
