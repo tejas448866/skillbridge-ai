@@ -941,7 +941,7 @@ body.logged-in .dock,body.login-mode .dock{display:none}
       <span class="status" id="gapMeta"></span>
     </div>
     <div class="card"><div style="overflow-x:auto"><table id="gapTable"></table></div></div>
-    <div class="card" style="margin-top:16px"><h3>🚀 Your next actions, in priority order</h3><ul class="clean" id="gapActions"></ul></div><div class="card" style="margin-top:16px"><h3>🗺️ Company roadmap — 12-week plan</h3><p class="status" id="roadmapMeta"></p><div id="companyRoadmap" style="margin-top:12px;display:grid;gap:10px"></div></div>
+    <div class="card" style="margin-top:16px"><h3>🚀 Your next actions, in priority order</h3><ul class="clean" id="gapActions"></ul></div><div class="card" style="margin-top:16px"><h3>🏢 Entry-level requirements — before you apply</h3><div id="companyReq" style="margin-top:12px"></div></div><div class="card" style="margin-top:16px"><h3>🗺️ Company roadmap — 12-week plan</h3><p class="status" id="roadmapMeta"></p><div id="companyRoadmap" style="margin-top:12px;display:grid;gap:10px"></div></div>
   </section>
 
   <!-- FACULTY -->
@@ -1107,6 +1107,42 @@ const COMPANIES={
  "Infosys":{bar:64,needs:{DSA:62,OOP:66,"System Design":48,Git:58,Projects:62,Communication:72}},
  "High-growth Startup":{bar:72,needs:{DSA:70,OOP:72,"System Design":60,Git:80,Projects:88,Communication:78}},
 };
+
+/* Entry-level requirements per company: eligibility, rounds, courses to
+   master, certifications (honest tiers), must-have skills, prep timeline. */
+const COMPANY_REQ={
+ "Microsoft":{role:"SDE Intern / SDE-1 (fresher)",eligibility:"B.E/B.Tech (CS/IT or related), CGPA 7.0+ preferred, no active backlogs at joining",
+  rounds:["Online assessment (DSA + aptitude)","2–3 technical interviews (DSA, OOP, projects)","AA / hiring-manager round (behavioural + growth mindset)"],
+  courses:["Data Structures & Algorithms (master)","OOP + one language deeply (C++/Java/C#)","DBMS + SQL","Operating Systems basics","System design fundamentals (LLD)"],
+  certs:[["Microsoft Certified: Azure Fundamentals (AZ-900)","Preferred"],["Microsoft Certified: Azure Developer (AZ-204)","Differentiator"],["No paid certificate is compulsory for fresher SDE","Required"]],
+  must:["2 strong projects with GitHub + README","DSA: arrays, trees, graphs, DP basics","Resume: quantified project impact"]},
+ "Google":{role:"SWE Intern / SWE (fresher)",eligibility:"B.E/B.Tech/M.Tech, strong CS fundamentals; CGPA not the filter — problem-solving is",
+  rounds:["Online assessment / resume screen","Phone screen (1 coding round)","Onsite loop: 4–5 coding + Googleyness & leadership"],
+  courses:["DSA at depth (master — graphs, DP, tries)","Algorithms & complexity analysis","System design basics","One language mastered (C++/Java/Python)","Discrete maths / probability basics"],
+  certs:[["Google Data Analytics / IT Support (Coursera)","Recommended"],["No certificate substitutes DSA depth","Required"]],
+  must:["Competitive-programming-level DSA practice","Open-source or research proof","Clear communication of approach while coding"]},
+ "Amazon":{role:"SDE-1 / SDE Intern (fresher)",eligibility:"B.E/B.Tech, CGPA 6.5–7.0+ typical, strong DSA + LP stories",
+  rounds:["Online assessment (coding + work simulation)","2–3 technical rounds (DSA + LLD)","Bar Raiser round (Leadership Principles)"],
+  courses:["DSA (master)","OOP + Low-Level Design","DBMS + SQL","AWS fundamentals","Leadership Principles with STAR stories"],
+  certs:[["AWS Certified Cloud Practitioner","Preferred"],["AWS Certified Developer – Associate","Differentiator"]],
+  must:["16 Leadership Principles, 2 stories each","1 end-to-end project (deployed)","DSA mediums under 25 minutes"]},
+ "TCS":{role:"Assistant System Engineer (Ninja / Digital / Prime)",eligibility:"B.E/B.Tech/MCA/M.Sc, 60%+ throughout (10th/12th/degree), max 1–2 year gap, no active backlogs",
+  rounds:["TCS NQT (aptitude, verbal, reasoning, coding)","Technical interview","HR / managerial round"],
+  courses:["Aptitude + verbal + reasoning (master for NQT)","One programming language (Java/Python/C)","DBMS + SQL basics","OOP fundamentals","Communication & email writing"],
+  certs:[["TCS iON / NQT score itself is the entry ticket","Required"],["AWS/Azure fundamentals","Recommended"]],
+  must:["NQT pattern practice (timed)","1 academic project explained clearly","Willingness to relocate / work in shifts"]},
+ "Infosys":{role:"Systems Engineer / Specialist Programmer (fresher)",eligibility:"B.E/B.Tech/MCA/M.Sc, 60%+ in 10th/12th, 65%+ in degree (varies by drive), no active backlogs",
+  rounds:["Online test (aptitude, pseudocode, coding)","Technical interview","HR round"],
+  courses:["Aptitude + pseudocode (master)","Java or Python + OOP","DBMS + SQL","Web basics (HTML/CSS/JS)","Communication skills"],
+  certs:[["Infosys Springboard certifications (free)","Preferred"],["Java / Python foundation certificate","Recommended"]],
+  must:["Pseudocode speed practice","1–2 projects with clear role","SP role: advanced DSA + system basics"]},
+ "High-growth Startup":{role:"SDE Intern → PPO / Junior Developer",eligibility:"Degree flexible — portfolio and shipping speed matter most; CGPA rarely filtered",
+  rounds:["Resume + GitHub/portfolio screen","Take-home assignment or live coding","Founder / team-fit round"],
+  courses:["Full-stack development (master one stack)","Git + GitHub workflow","APIs, databases, deployment (Vercel/AWS)","DSA basics for screening rounds","Product thinking"],
+  certs:[["Deployed live projects beat certificates here","Required"],["AWS Cloud Practitioner","Recommended"]],
+  must:["2–3 deployed projects with live links","Active GitHub with real commits","Fast learning proof (hackathons, builds)"]},
+};
+
 const TIERS={DSA:"req",OOP:"req","System Design":"pref",Git:"pref",Projects:"req",Communication:"rec"};
 const TIER_LABEL={req:"Required",pref:"Preferred",rec:"Recommended",diff:"Differentiator"};
 const ACTIONS={
@@ -1643,6 +1679,22 @@ function renderGap(){
  $("#gapActions").innerHTML=todo.length
    ?todo.map((r,i)=>`<li><b>${i+1}. ${r.skill}</b> (${TIER_LABEL[TIERS[r.skill]]}, −${r.gap} pts) — ${ACTIONS[r.skill]}. <i>Why: ${state.company} screens for this. How to prove: add it to your passport via a re-assessment.</i></li>`).join("")
    :`<li>✅ You meet every ${state.company} bar we track. Next: mock interviews + a differentiator project.</li>`;
+
+ const rq=COMPANY_REQ[state.company];
+ if(rq){
+  const tierTag=t=>t==="Required"?"req":t==="Preferred"?"pref":t==="Differentiator"?"diff":"rec";
+  $("#companyReq").innerHTML=`
+   <p><b style="font-size:1.05rem">${state.company}</b> · ${rq.role}</p>
+   <p style="margin:8px 0"><b>🎓 Eligibility:</b> ${rq.eligibility}</p>
+   <div class="grid g2" style="margin-top:12px;align-items:start">
+     <div><b>🧭 Selection rounds</b><ol style="margin:8px 0 0 18px;line-height:1.9">${rq.rounds.map(r=>`<li>${r}</li>`).join("")}</ol>
+     <b style="display:block;margin-top:16px">✅ Must-have before applying</b><ul class="clean">${rq.must.map(m=>`<li>${m}</li>`).join("")}</ul></div>
+     <div><b>📚 Courses to master first</b><ul class="clean">${rq.courses.map(c=>`<li>${c}</li>`).join("")}</ul>
+     <b style="display:block;margin-top:16px">🏅 Certifications (honest tiers)</b>
+     ${rq.certs.map(([n,t])=>`<p style="margin:6px 0">${n} <span class="tag ${tierTag(t)}">${t}</span></p>`).join("")}</div>
+   </div>
+   <p class="status" style="margin-top:12px">Prepare these before applying — the 12-week roadmap below sequences them against your current gaps. Requirements summarised from typical fresher hiring patterns; always confirm the live job posting.</p>`;
+ }
  const weeks=[["Weeks 1–2","Foundations sprint",todo[0]?todo[0].skill:"Core revision"],["Weeks 3–4","Weakest-skill deep dive",todo[1]?todo[1].skill:(todo[0]?todo[0].skill:"Timed practice")],["Weeks 5–6","Build proof project",track().name+" portfolio project"],["Weeks 7–8","Company pattern practice",state.company+" OA + interview pattern"],["Weeks 9–10","Mock interviews","Technical + HR mocks with feedback"],["Weeks 11–12","Verify & apply","Re-assessment, passport update, apply"]];
  $("#roadmapMeta").innerHTML=`Personalised for <b>${state.company}</b> · ${track().name} · based on your ${state.verified?"verified":"current"} scores. Tick items on the dashboard as you finish each week.`;
  $("#companyRoadmap").innerHTML=weeks.map((w,i)=>`<div style="display:flex;gap:14px;align-items:flex-start;background:#f6f8ff;border:1px solid var(--line);border-radius:14px;padding:14px 16px"><b style="background:linear-gradient(135deg,#4f46e5,#0d9488);color:#fff;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;flex:none">${i+1}</b><span><b>${w[0]} · ${w[1]}</b><br><span style="color:var(--muted)">Focus: ${w[2]}${todo[i]&&i<2?" — "+ACTIONS[todo[i].skill]:""}</span></span></div>`).join("");
