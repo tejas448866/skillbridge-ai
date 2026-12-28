@@ -400,6 +400,93 @@ b,strong{font-weight:800}
 .login-feat:active{transform:scale(.985)}
 .login-feat b{display:block}
 
+/* ===== v21 React Bits design layer: Aurora mesh, SpotlightCard, ElectricBorder,
+   ShinyText, AnimatedContent, Magnet buttons, glass nav (adapted, credited) ===== */
+body{background:
+  radial-gradient(900px 520px at 8% -10%,rgba(79,70,229,.20),transparent 60%),
+  radial-gradient(820px 480px at 96% 0%,rgba(13,148,136,.18),transparent 60%),
+  radial-gradient(700px 520px at 50% 115%,rgba(124,58,237,.14),transparent 62%),
+  linear-gradient(180deg,#eef1fd,#f7f9ff 40%,#eef7f5);
+  background-attachment:fixed;min-height:100vh}
+::selection{background:#4f46e5;color:#fff}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:#e8ecfa}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#4f46e5,#0d9488);border-radius:99px;border:2px solid #e8ecfa}
+header{position:sticky;top:12px;z-index:60;border-radius:20px;padding:12px 18px!important;
+  background:rgba(255,255,255,.72)!important;backdrop-filter:blur(18px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.8);box-shadow:0 18px 44px rgba(49,46,129,.14)}
+#nav{background:rgba(238,241,250,.85);border-radius:999px;padding:5px;display:flex;gap:4px;flex-wrap:wrap}
+#nav button{border:none;background:transparent;border-radius:999px;padding:10px 18px;font-weight:800;
+  font-family:'Sora',sans-serif;color:#475569;cursor:pointer;transition:all .22s}
+#nav button:hover{color:#312e81;transform:translateY(-1px)}
+#nav button.active{background:linear-gradient(135deg,#4f46e5,#7c3aed 55%,#0d9488);color:#fff;
+  box-shadow:0 10px 24px rgba(79,70,229,.38)}
+section.view.active{animation:viewIn .55s cubic-bezier(.2,.8,.25,1)}
+@keyframes viewIn{from{opacity:0;transform:translateY(22px) scale(.995)}to{opacity:1;transform:none}}
+section.view>h2{font-size:clamp(1.7rem,3.4vw,2.4rem);background:linear-gradient(92deg,#1e1b4b,#4f46e5 45%,#0d9488);
+  -webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.card{border-radius:22px;border:1px solid rgba(199,210,254,.75);
+  background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.86));
+  backdrop-filter:blur(10px);box-shadow:0 16px 40px rgba(49,46,129,.09);
+  transition:transform .25s cubic-bezier(.2,.8,.25,1),box-shadow .25s}
+.card:hover{transform:translateY(-4px);box-shadow:0 26px 54px rgba(49,46,129,.16)}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(99,102,241,.16),transparent 65%)}
+.card:hover::before{opacity:1}
+.btn{position:relative;overflow:hidden;border-radius:14px;
+  background:linear-gradient(135deg,#4f46e5,#7c3aed 55%,#0d9488);
+  box-shadow:0 12px 28px rgba(79,70,229,.32);transition:transform .18s,box-shadow .18s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 18px 36px rgba(79,70,229,.42)}
+.btn::after{content:"";position:absolute;inset:0;transform:translateX(-120%) skewX(-18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transition:transform .65s}
+.btn:hover::after{transform:translateX(120%) skewX(-18deg)}
+.btn.ghost{background:rgba(255,255,255,.85);color:#3730a3;border:1.5px solid #c7d2fe;box-shadow:0 8px 20px rgba(49,46,129,.08)}
+.btn.amber{background:linear-gradient(135deg,#f59e0b,#f97316)}
+input,select,textarea{border-radius:13px!important;border:1.5px solid #dbe2f5!important;background:rgba(255,255,255,.92);
+  transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#6366f1!important;
+  box-shadow:0 0 0 4px rgba(99,102,241,.18)}
+table th{background:linear-gradient(90deg,#eef2ff,#ecfdf5)}
+table tr{transition:background .15s}table tr:hover td{background:rgba(99,102,241,.05)}
+.bar{height:10px;border-radius:99px;background:#e2e8f0;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4f46e5,#0d9488,#2dd4bf);
+  transition:width 1s cubic-bezier(.2,.8,.25,1)}
+.pill,.tag{border-radius:999px;font-weight:800}
+.subchip{transition:all .2s}
+.login-shell{border-radius:32px;box-shadow:0 40px 90px rgba(49,46,129,.30)}
+.logo{background:linear-gradient(92deg,#312e81,#4f46e5,#0d9488);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (prefers-reduced-motion:reduce){
+ section.view.active{animation:none}.card,.btn,#nav button{transition:none}
+ .card:hover,.btn:hover,#nav button:hover{transform:none}}
+
+
+/* v21.1 premium layer: TiltedCard, animated gradient border, dark premium */
+.card{transform-style:preserve-3d;will-change:transform}
+section.view>h2{animation:blurIn .8s cubic-bezier(.2,.8,.25,1)}
+@keyframes blurIn{from{opacity:0;filter:blur(14px);letter-spacing:.04em}to{opacity:1;filter:none}}
+.hero-statement,.statement{position:relative}
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+.card.hero-glow{border:2px solid transparent;
+ background:linear-gradient(rgba(255,255,255,.96),rgba(255,255,255,.96)) padding-box,
+ conic-gradient(from var(--ang),#4f46e5,#0d9488,#f59e0b,#7c3aed,#4f46e5) border-box;
+ animation:spinBorder 6s linear infinite}
+@keyframes spinBorder{to{--ang:360deg}}
+body.dark-premium{background:
+ radial-gradient(900px 520px at 8% -10%,rgba(99,102,241,.35),transparent 60%),
+ radial-gradient(820px 480px at 96% 0%,rgba(13,148,136,.30),transparent 60%),
+ linear-gradient(180deg,#070b18,#0b1226 45%,#071a1c);color:#eef2fb}
+body.dark-premium .card{background:linear-gradient(180deg,rgba(21,31,54,.92),rgba(15,23,42,.88));
+ border-color:rgba(99,102,241,.35);color:#eef2fb;box-shadow:0 22px 50px rgba(0,0,0,.45)}
+body.dark-premium header{background:rgba(11,18,38,.72)!important;border-color:rgba(99,102,241,.35)}
+body.dark-premium #nav{background:rgba(21,31,54,.9)}
+body.dark-premium #nav button{color:#c7d2fe}
+body.dark-premium input,body.dark-premium select,body.dark-premium textarea{background:rgba(15,23,42,.9);color:#eef2fb;border-color:#263453!important}
+body.dark-premium table th{background:linear-gradient(90deg,#1e1b4b,#042f2e);color:#eef2fb}
+body.dark-premium .btn.ghost{background:rgba(21,31,54,.9);color:#c7d2fe;border-color:#3730a3}
+body.dark-premium section.view>h2{background:linear-gradient(92deg,#c7d2fe,#818cf8 45%,#2dd4bf);
+ -webkit-background-clip:text;background-clip:text}
+@media (prefers-reduced-motion:reduce){.card.hero-glow{animation:none}section.view>h2{animation:none}}
+
 /* ===== Demo Mode v4 ===== */
 .next-action{border-radius:20px;padding:26px;color:#fff;margin-bottom:18px;
   background:linear-gradient(120deg,#4f46e5,#7c3aed 55%,#0d9488);box-shadow:0 18px 40px rgba(79,70,229,.30)}
@@ -612,6 +699,7 @@ body.logged-in .dock,body.login-mode .dock{display:none}
     </nav>
     <div id="subNav" style="display:none;gap:8px;flex-wrap:wrap;margin:10px 0 0"></div>
     <span id="userChip"></span>
+    <button class="btn ghost" id="themeBtn" style="padding:10px 14px" title="Dark premium mode">🌙</button>
     <button class="btn ghost" id="langBtn" style="padding:10px 14px">🌐 EN</button>
     <button class="btn" id="loginBtn" style="padding:10px 22px">Login</button>
     <button class="btn ghost switch-role" id="switchRole" title="Demo: switch student/teacher">⇄ Switch role</button>
@@ -1029,6 +1117,22 @@ body.logged-in .dock,body.login-mode .dock{display:none}
       <textarea id="doubtText" rows="4" placeholder="e.g. Why is binary search O(log n)? / My code gives index out of range…" style="width:100%;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px"></textarea>
       <p style="margin-top:10px"><button class="btn" onclick="solveDoubt()">Explain step by step</button></p>
       <div id="doubtOut" style="margin-top:12px"></div></div>
+    <div class="card" style="margin-top:18px"><h3>📄 Verified Resume Builder</h3>
+      <p style="color:var(--muted)">One-click resume auto-filled from your verified SkillBridge data — exam scores, skills, roadmap, certificates. Numbers recruiters can trust because they were proctored.</p>
+      <p style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="buildResume()">Build my verified resume</button>
+      <button class="btn ghost" onclick="printResume()">🖨️ Print / Save PDF</button></p>
+      <div style="display:grid;gap:10px;margin-top:14px">
+        <input type="text" id="resObjective" placeholder="Career objective (optional) — e.g. SDE intern at Microsoft, strong in DSA">
+        <input type="text" id="resProjects" placeholder="Projects (comma separated) — e.g. SkillBridge AI, FOG MODE 2.0">
+        <input type="text" id="resIntern" placeholder="Internships / hackathons (optional)">
+        <label style="font-weight:700">Template
+          <select id="resTemplate" style="margin-left:8px;padding:9px 12px">
+            <option value="verified">Verified Pro (with proof panel)</option>
+            <option value="ats">ATS Classic (keyword-safe)</option>
+            <option value="creative">Creative Gradient</option>
+          </select></label>
+      </div>
+      <div id="resumeBuilderOut" style="margin-top:14px"></div></div>
     <div class="card" style="margin-top:18px" id="dailyCard"></div>
   </section>
 
@@ -3731,6 +3835,108 @@ setInterval(()=>{
  }
 })();
 renderSubNav();
+
+
+/* SpotlightCard cursor glow (React Bits adapted) */
+document.addEventListener("pointermove",e=>{
+ const c=e.target.closest&&e.target.closest(".card");if(!c)return;
+ const r=c.getBoundingClientRect();
+ c.style.setProperty("--mx",((e.clientX-r.left)/r.width*100)+"%");
+ c.style.setProperty("--my",((e.clientY-r.top)/r.height*100)+"%");
+},{passive:true});
+
+
+/* TiltedCard + CountUp + dark premium (React Bits adapted) */
+(function(){
+ const fine=window.matchMedia("(pointer:fine)").matches;
+ if(fine&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+  document.addEventListener("pointermove",e=>{
+   const c=e.target.closest&&e.target.closest(".card");
+   document.querySelectorAll(".card.tilting").forEach(x=>{if(x!==c){x.style.transform="";x.classList.remove("tilting");}});
+   if(!c||document.body.classList.contains("exam-running"))return;
+   const r=c.getBoundingClientRect();
+   const rx=((e.clientY-r.top)/r.height-.5)*-5, ry=((e.clientX-r.left)/r.width-.5)*5;
+   c.classList.add("tilting");
+   c.style.transform=`perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+  },{passive:true});
+ }
+ const tb=document.getElementById("themeBtn");
+ if(tb){const saved=localStorage.getItem("sb-theme");
+  if(saved==="dark"){document.body.classList.add("dark-premium");tb.textContent="☀️";}
+  tb.onclick=()=>{const dark=document.body.classList.toggle("dark-premium");
+   tb.textContent=dark?"☀️":"🌙";localStorage.setItem("sb-theme",dark?"dark":"light");};}
+ /* animated counters for big numbers when they appear */
+ const io=new IntersectionObserver(es=>es.forEach(en=>{
+  if(!en.isIntersecting||en.target.dataset.counted)return;
+  const m=en.target.textContent.trim().match(/^(\d+)(.*)$/);if(!m)return;
+  en.target.dataset.counted=1;const end=+m[1],suf=m[2],t0=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t0)/900);
+   en.target.textContent=Math.round(end*(1-Math.pow(1-k,3)))+suf;
+   if(k<1)requestAnimationFrame(step);};
+  requestAnimationFrame(step);
+ }),{threshold:.4});
+ setInterval(()=>document.querySelectorAll(".stat b,.big-num,.count-up").forEach(el=>io.observe(el)),1500);
+})();
+
+
+/* Verified Resume Builder */
+
+function buildResume(){
+ const pr=state.profile||{},name=pr.pfName||(state.session||{}).name||"Your Name";
+ const skills=Object.entries(state.skills||{}).sort((a,b)=>b[1]-a[1]);
+ const certs=(state.certificates||[]).map(c=>c.name||c);
+ const tpl=(document.getElementById("resTemplate")||{}).value||"verified";
+ const objective=(document.getElementById("resObjective")||{}).value||"";
+ const projects=((document.getElementById("resProjects")||{}).value||"").split(",").map(s=>s.trim()).filter(Boolean);
+ const intern=(document.getElementById("resIntern")||{}).value||"";
+ const comp=COMPANIES[state.company]||{bar:70};
+ const match=Math.min(100,Math.round(readiness()/comp.bar*100));
+ const museum=state.museum||[];
+ const overcome=museum.filter(m=>m.status==="overcome"||m.overcome).length;
+ const attempts=(state.attempts||[]).map(a=>a.score);
+ const trend=attempts.length>1?(attempts[attempts.length-1]-attempts[0]):0;
+ const integrity=state.lastSession?Math.max(0,100-state.lastSession.events*5):100;
+ const qr="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data="+encodeURIComponent("https://skillbridge-ai.amplify.app/#passport-"+(pr.pfId||name));
+ const accent=tpl==="creative"?"linear-gradient(135deg,#4f46e5,#0d9488)":tpl==="ats"?"#111827":"#4f46e5";
+ const proof=tpl==="ats"?"":`
+  <div style="background:#eef2ff;border:1.5px dashed #6366f1;border-radius:14px;padding:16px;margin-top:18px;display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+   <img src="${qr}" alt="Verify QR" width="92" height="92" style="border-radius:10px;background:#fff;padding:5px">
+   <div style="flex:1;min-width:230px"><b style="color:#312e81">🛡️ SkillBridge Verified — scan to verify</b>
+   <p style="margin:6px 0;color:#334155">Proctored exam integrity <b>${integrity}%</b> · Company match (${state.company}) <b>${match}%</b> ·
+   Improvement trend <b>${trend>=0?"+":""}${trend} pts</b> · Mistakes overcome <b>${overcome}/${museum.length}</b></p>
+   <p style="color:#64748b;font-size:.85rem;margin:0">Other resumes claim skills. This one proves them — every score below came from a camera + fullscreen proctored examination.</p></div>
+  </div>`;
+ const html=`<div id="resumeSheet" style="background:#fff;color:#111827;border:1px solid #e5e7eb;border-radius:16px;padding:34px;max-width:760px;margin:auto;box-shadow:0 18px 44px rgba(0,0,0,.10);text-align:left">
+  <div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:start">
+   <div><h1 style="font-family:Sora,sans-serif;font-size:1.9rem;margin:0">${name}</h1>
+   <p style="color:#4f46e5;font-weight:800;margin:4px 0">${track().name} · Target: ${state.company||"—"}</p>
+   <p style="color:#475569">${pr.pfCollege||"College"} · ${pr.pfBranch||"Branch"} · USN ${pr.pfId||"—"} · ${(state.session||{}).email||""}</p></div>
+   ${tpl!=="ats"?`<span style="background:${accent};color:#fff;font-weight:900;padding:9px 16px;border-radius:999px">✓ VERIFIED</span>`:""}
+  </div>
+  ${objective?`<p style="margin-top:12px;color:#334155"><b>Objective:</b> ${objective}</p>`:""}
+  <hr style="border:none;border-top:3px solid #4f46e5;margin:18px 0">
+  <h3 style="color:#312e81">✅ Verified Scores (proctored, not self-rated)</h3>
+  <p>Readiness <b>${readiness()}%</b> · Best verified exam <b>${state.verified?state.examScore+"/100":"not attempted yet"}</b> · Overall Year % <b>${typeof overallYearPct==="function"?overallYearPct()+"%":"—"}</b> · ${state.company} match <b>${match}%</b></p>
+  <h3 style="color:#312e81;margin-top:16px">🛠️ Skills — measured proof bars</h3>
+  ${skills.map(([k,v])=>`<div style="display:flex;align-items:center;gap:12px;margin:7px 0"><span style="width:150px;font-weight:700">${k}</span><span style="flex:1;background:#e2e8f0;border-radius:99px;height:10px;overflow:hidden"><span style="display:block;height:100%;width:${v}%;background:linear-gradient(90deg,#4f46e5,#0d9488)"></span></span><b>${v}%</b></div>`).join("")}
+  ${projects.length?`<h3 style="color:#312e81;margin-top:16px">🚀 Projects</h3><ul style="margin-left:18px;line-height:1.8">${projects.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}
+  ${intern?`<h3 style="color:#312e81;margin-top:16px">💼 Experience / Hackathons</h3><p>${intern}</p>`:""}
+  <h3 style="color:#312e81;margin-top:16px">🗺️ Roadmap & Consistency</h3>
+  <p>${(state.roadmapDone||[]).length}/${ROADMAP.length} milestones on ${track().name} track · Attempt trend ${attempts.length?attempts.join(" → "):"—"} · Learning streak tracked on SkillBridge heatmap</p>
+  <h3 style="color:#312e81;margin-top:16px">🏅 Certificates</h3>
+  <p>${certs.length?certs.join(" · "):"Add certificates in Tools to list them here."}</p>
+  ${proof}
+  <p style="color:#64748b;font-size:.85rem;margin-top:18px">Generated by SkillBridge AI · skillbridge-ai.amplify.app</p></div>`;
+ document.getElementById("resumeBuilderOut").innerHTML=html;
+}
+
+function printResume(){
+ if(!document.getElementById("resumeSheet"))buildResume();
+ const sheet=document.getElementById("resumeSheet").outerHTML;
+ const w=window.open("","_blank");
+ w.document.write(`<html><head><title>Verified Resume</title></head><body style="font-family:Inter,Arial,sans-serif;padding:24px">${sheet}<script>window.print()<\/script></body></html>`);
+ w.document.close();
+}
 
 </script>
 </body>
