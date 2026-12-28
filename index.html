@@ -857,7 +857,7 @@ body.logged-in .dock,body.login-mode .dock{display:none}
             <button class="btn ghost" id="fsBtn">Enter fullscreen</button>
           </p>
           <label class="check"><input type="checkbox" id="consent"><span>I consent to webcam + integrity monitoring for this exam.</span></label>
-          <label class="check"><input type="checkbox" id="demoMode"><span>Camera is mandatory for a verified attempt. Demo mode (no camera) is flagged in the integrity report and visible to teacher/recruiter.</span></label>
+          <p class="status" id="gateStatus" style="margin-top:10px;font-weight:700">🔒 Entry gate: camera ON + consent + fullscreen are all mandatory. Without them, the examination will not start.</p>
           <p style="margin-top:14px"><button class="btn" id="startBtn" disabled>Start examination</button></p>
         </div>
 
@@ -1280,13 +1280,41 @@ function logEvent(type,detail){
 function guard(type,detail){ if(exam.running&&!exam.paused) logEvent(type,detail); }
 document.addEventListener("visibilitychange",()=>{if(document.hidden)guard("Tab switch","exam tab hidden")});
 window.addEventListener("blur",()=>guard("Focus lost","exam window lost focus"));
-document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)guard("Fullscreen exit","left fullscreen mode")});
+function cameraLost(why){
+ exam.cameraOn=false;updateStart();
+ const ph=$("#camPlaceholder");ph.style.display="grid";
+ ph.innerHTML="📷 Camera stopped ("+why+").<br><small>Close other apps using the camera, then tap Enable camera again. Exam entry stays locked until the camera is live.</small>";
+ $("#camStatus").innerHTML="Camera: <b>off</b> · Monitoring: <b>"+(exam.running?"PAUSED — camera required":"idle")+"</b>";
+ if(exam.running){exam.paused=true;const b=$("#examBanner");b.className="banner bad show";
+  b.innerHTML='⛔ Exam paused — camera is mandatory. Re-enable the camera to continue. <button class="btn ghost" id="camResumeBtn" style="margin-left:8px">Re-enable camera</button>';
+  $("#camResumeBtn").onclick=()=>$("#camBtn").click();
+  logEvent("Camera lost",why+" — exam paused until camera restored");}
+}
+document.addEventListener("fullscreenchange",()=>{
+ if(!document.fullscreenElement&&exam.running&&!exam.paused){
+   exam.paused=true;guard("Fullscreen exit","left fullscreen — exam paused");
+   const b=$("#examBanner");b.className="banner bad show";
+   b.innerHTML='⛔ Exam paused — fullscreen is mandatory. <button class="btn ghost" id="fsResumeBtn" style="margin-left:8px">Re-enter fullscreen</button>';
+   $("#fsResumeBtn").onclick=()=>{const el=document.documentElement;const r=el.requestFullscreen||el.webkitRequestFullscreen;if(r)r.call(el);exam.paused=false;b.className="banner warn show";b.textContent="Fullscreen restored — exam resumed. The exit stays on your integrity report.";};
+ }
+});
 ["copy","paste","cut"].forEach(ev=>document.addEventListener(ev,e=>{if(exam.running){e.preventDefault();guard("Clipboard",ev+" attempt blocked — type code manually")}}));
 document.addEventListener("contextmenu",e=>{if(exam.running){e.preventDefault();guard("Right-click","context menu blocked")}});
 
-function updateStart(){$("#startBtn").disabled=!($("#consent").checked&&(exam.cameraOn||$("#demoMode").checked));}
+function fsSupported(){return !!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);}
+function fsActive(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
+function updateStart(){
+ const ready=$("#consent").checked&&exam.cameraOn&&(!fsSupported()||fsActive());
+ $("#startBtn").disabled=!ready;
+ const missing=[];
+ if(!exam.cameraOn)missing.push("enable camera");
+ if(fsSupported()&&!fsActive())missing.push("enter fullscreen");
+ if(!$("#consent").checked)missing.push("tick consent");
+ const g=$("#gateStatus"); if(g)g.innerHTML=ready?"✅ Entry gate passed — camera on, fullscreen active, consent given. You may start.":
+  "🔒 Entry gate: still needed — <b>"+missing.join(" · ")+"</b>. Without camera + fullscreen permission, entry to the examination is not permitted.";
+}
 $("#consent").addEventListener("change",updateStart);
-$("#demoMode").addEventListener("change",updateStart);
+document.addEventListener("fullscreenchange",updateStart);document.addEventListener("webkitfullscreenchange",updateStart);
 $("#camBtn").addEventListener("click",async()=>{
  const camEl=$("#cam");
  try{
@@ -1294,9 +1322,14 @@ $("#camBtn").addEventListener("click",async()=>{
    exam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
    camEl.srcObject=exam.stream;camEl.muted=true;camEl.playsInline=true;
    await camEl.play().catch(()=>{});
+   await new Promise(res=>{let n=0;const iv=setInterval(()=>{if(camEl.videoWidth>0||++n>25){clearInterval(iv);res();}},200);});
+   if(!(camEl.videoWidth>0)) throw new Error("NoVideoFrames");
    exam.cameraOn=true;
    $("#camPlaceholder").style.display="none";
+   const track=exam.stream.getVideoTracks()[0];
+   if(track){track.onended=()=>cameraLost("camera track ended");track.onmute=()=>cameraLost("camera muted/blocked by another app");}
    $("#camStatus").innerHTML="Camera: <b>on</b> · Monitoring: <b>ready</b> — you should see yourself above.";
+   if(exam.running&&exam.paused){exam.paused=false;const b=$("#examBanner");b.className="banner warn show";b.textContent="Camera restored — exam resumed. The interruption stays on your integrity report.";}
    $("#camBtn").textContent="Camera on ✓";
    camEl.scrollIntoView({behavior:"smooth",block:"center"});
  }catch(err){
@@ -1439,6 +1472,12 @@ $("#submitAnswerBtn").onclick=async()=>{
 };
 
 $("#startBtn").addEventListener("click",()=>{
+ if(!exam.cameraOn||!$("#consent").checked||(fsSupported()&&!fsActive())){
+   updateStart();
+   const b=$("#examBanner");b.className="banner bad show";
+   b.textContent="⛔ Entry denied — camera permission, fullscreen and consent are mandatory. The examination cannot be entered without them.";
+   return;
+ }
  exam.running=true;exam.events=[];(document.documentElement.requestFullscreen?document.documentElement.requestFullscreen().catch(()=>{}):Promise.resolve());exam.seconds=2700;exam.submitted={};
  const q2=Math.random()<0.5?QBANK[1]:QBANK[2]; /* question-bank draw */
  exam.questions=[QBANK[0],q2,QBANK[3]];
