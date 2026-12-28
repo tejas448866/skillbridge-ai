@@ -487,6 +487,70 @@ body.dark-premium section.view>h2{background:linear-gradient(92deg,#c7d2fe,#818c
  -webkit-background-clip:text;background-clip:text}
 @media (prefers-reduced-motion:reduce){.card.hero-glow{animation:none}section.view>h2{animation:none}}
 
+
+#subNav{position:sticky;top:86px;z-index:55;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);
+ padding:8px;border-radius:999px;border:1px solid rgba(199,210,254,.8);box-shadow:0 12px 30px rgba(49,46,129,.12)}
+body.dark-premium #subNav{background:rgba(11,18,38,.85);border-color:rgba(99,102,241,.4)}
+.jumpbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.jumpbar button{border:1.5px solid #c7d2fe;background:rgba(255,255,255,.9);color:#3730a3;font-weight:800;
+ border-radius:999px;padding:7px 14px;cursor:pointer;font-size:.85rem;transition:all .18s}
+.jumpbar button:hover{background:linear-gradient(135deg,#4f46e5,#0d9488);color:#fff;transform:translateY(-1px)}
+body.dark-premium .jumpbar button{background:rgba(21,31,54,.9);color:#c7d2fe}
+#toTop{position:fixed;right:20px;bottom:22px;z-index:70;width:52px;height:52px;border-radius:50%;border:none;
+ background:linear-gradient(135deg,#4f46e5,#0d9488);color:#fff;font-size:1.25rem;font-weight:900;cursor:pointer;
+ box-shadow:0 16px 36px rgba(79,70,229,.45);opacity:0;pointer-events:none;transition:all .25s}
+#toTop.show{opacity:1;pointer-events:auto}
+.card{scroll-margin-top:160px}
+
+
+/* Scroll solution v2: command palette, scrollspy, dock, progress */
+#scrollProgress{position:fixed;top:0;left:0;height:4px;z-index:90;width:0;
+ background:linear-gradient(90deg,#4f46e5,#7c3aed,#0d9488,#f59e0b);transition:width .1s}
+.jumpbar button.spy{background:linear-gradient(135deg,#4f46e5,#0d9488);color:#fff}
+#cmdOverlay{position:fixed;inset:0;z-index:120;background:rgba(15,18,40,.55);backdrop-filter:blur(8px);
+ display:none;align-items:flex-start;justify-content:center;padding:12vh 16px 16px}
+#cmdOverlay.open{display:flex}
+#cmdBox{width:min(620px,100%);background:rgba(255,255,255,.96);border-radius:22px;overflow:hidden;
+ box-shadow:0 40px 90px rgba(0,0,0,.35);animation:viewIn .3s}
+body.dark-premium #cmdBox{background:rgba(15,23,42,.97);color:#eef2fb}
+#cmdInput{width:100%;border:none!important;box-shadow:none!important;padding:20px 22px;font-size:1.1rem;background:transparent}
+#cmdResults{max-height:46vh;overflow:auto;padding:8px}
+#cmdResults button{display:flex;justify-content:space-between;width:100%;text-align:left;border:none;background:transparent;
+ padding:13px 16px;border-radius:13px;font-weight:700;cursor:pointer;color:inherit;font-size:.98rem}
+#cmdResults button:hover,#cmdResults button.sel{background:linear-gradient(135deg,rgba(79,70,229,.14),rgba(13,148,136,.14))}
+#cmdResults small{color:#64748b;font-weight:600}
+#dock{display:none}
+@media(max-width:760px){
+ #dock{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:80;gap:4px;
+  background:rgba(255,255,255,.86);backdrop-filter:blur(18px);border:1px solid rgba(199,210,254,.9);
+  border-radius:24px;padding:8px;box-shadow:0 24px 50px rgba(49,46,129,.28)}
+ body.dark-premium #dock{background:rgba(11,18,38,.88)}
+ #dock button{flex:1;border:none;background:transparent;border-radius:17px;padding:9px 2px;font-size:.68rem;
+  font-weight:900;color:#475569;cursor:pointer}
+ #dock button span{display:block;font-size:1.25rem}
+ #dock button.active{background:linear-gradient(135deg,#4f46e5,#0d9488);color:#fff}
+ body{padding-bottom:96px}#toTop{bottom:104px}
+}
+
+
+/* Mega-menu feature map: see everything, no search, no scroll-hunt */
+#megaMenu{position:absolute;left:0;right:0;top:calc(100% + 10px);z-index:65;display:none;
+ background:rgba(255,255,255,.97);backdrop-filter:blur(20px);border:1px solid rgba(199,210,254,.9);
+ border-radius:24px;box-shadow:0 36px 80px rgba(49,46,129,.28);padding:20px}
+#megaMenu.open{display:block;animation:viewIn .32s cubic-bezier(.2,.8,.25,1)}
+body.dark-premium #megaMenu{background:rgba(11,18,38,.97);border-color:rgba(99,102,241,.45);color:#eef2fb}
+.mega-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px}
+.mega-item{display:flex;gap:13px;text-align:left;align-items:flex-start;border:1.5px solid #e0e7ff;
+ background:linear-gradient(180deg,#fff,#f8faff);border-radius:17px;padding:15px;cursor:pointer;transition:all .18s;color:inherit}
+body.dark-premium .mega-item{background:rgba(21,31,54,.9);border-color:#263453}
+.mega-item:hover{transform:translateY(-3px);border-color:#818cf8;box-shadow:0 16px 34px rgba(79,70,229,.20)}
+.mega-item .ic{font-size:1.55rem;line-height:1}
+.mega-item b{display:block;font-family:Sora,sans-serif}
+.mega-item small{color:#64748b;line-height:1.45}
+body.dark-premium .mega-item small{color:#9fb0cf}
+header{position:sticky}
+.explore-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:16px 0}
+
 /* ===== Demo Mode v4 ===== */
 .next-action{border-radius:20px;padding:26px;color:#fff;margin-bottom:18px;
   background:linear-gradient(120deg,#4f46e5,#7c3aed 55%,#0d9488);box-shadow:0 18px 40px rgba(79,70,229,.30)}
@@ -1066,6 +1130,22 @@ body.logged-in .dock,body.login-mode .dock{display:none}
     <p class="lead">What a recruiter sees instead of resume buzzwords: proctored scores, your track, target company and proof-of-work — with the integrity report attached.</p>
     <div class="card" id="passportCard"></div>
     <p style="margin-top:16px"><button class="btn" id="copyPassport">Copy recruiter summary</button> <span class="status" id="copyOut"></span></p>
+    <div class="card" style="margin-top:18px"><h3>📄 Verified Resume Builder</h3>
+      <p style="color:var(--muted)">One-click resume auto-filled from your verified SkillBridge data — exam scores, skills, roadmap, certificates. Numbers recruiters can trust because they were proctored.</p>
+      <p style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="buildResume()">Build my verified resume</button>
+      <button class="btn ghost" onclick="printResume()">🖨️ Print / Save PDF</button></p>
+      <div style="display:grid;gap:10px;margin-top:14px">
+        <input type="text" id="resObjective" placeholder="Career objective (optional) — e.g. SDE intern at Microsoft, strong in DSA">
+        <input type="text" id="resProjects" placeholder="Projects (comma separated) — e.g. SkillBridge AI, FOG MODE 2.0">
+        <input type="text" id="resIntern" placeholder="Internships / hackathons (optional)">
+        <label style="font-weight:700">Template
+          <select id="resTemplate" style="margin-left:8px;padding:9px 12px">
+            <option value="verified">Verified Pro (with proof panel)</option>
+            <option value="ats">ATS Classic (keyword-safe)</option>
+            <option value="creative">Creative Gradient</option>
+          </select></label>
+      </div>
+      <div id="resumeBuilderOut" style="margin-top:14px"></div></div>
   </section>
 
   <!-- COMPASS -->
@@ -1117,22 +1197,6 @@ body.logged-in .dock,body.login-mode .dock{display:none}
       <textarea id="doubtText" rows="4" placeholder="e.g. Why is binary search O(log n)? / My code gives index out of range…" style="width:100%;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px"></textarea>
       <p style="margin-top:10px"><button class="btn" onclick="solveDoubt()">Explain step by step</button></p>
       <div id="doubtOut" style="margin-top:12px"></div></div>
-    <div class="card" style="margin-top:18px"><h3>📄 Verified Resume Builder</h3>
-      <p style="color:var(--muted)">One-click resume auto-filled from your verified SkillBridge data — exam scores, skills, roadmap, certificates. Numbers recruiters can trust because they were proctored.</p>
-      <p style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="buildResume()">Build my verified resume</button>
-      <button class="btn ghost" onclick="printResume()">🖨️ Print / Save PDF</button></p>
-      <div style="display:grid;gap:10px;margin-top:14px">
-        <input type="text" id="resObjective" placeholder="Career objective (optional) — e.g. SDE intern at Microsoft, strong in DSA">
-        <input type="text" id="resProjects" placeholder="Projects (comma separated) — e.g. SkillBridge AI, FOG MODE 2.0">
-        <input type="text" id="resIntern" placeholder="Internships / hackathons (optional)">
-        <label style="font-weight:700">Template
-          <select id="resTemplate" style="margin-left:8px;padding:9px 12px">
-            <option value="verified">Verified Pro (with proof panel)</option>
-            <option value="ats">ATS Classic (keyword-safe)</option>
-            <option value="creative">Creative Gradient</option>
-          </select></label>
-      </div>
-      <div id="resumeBuilderOut" style="margin-top:14px"></div></div>
     <div class="card" style="margin-top:18px" id="dailyCard"></div>
   </section>
 
@@ -3497,8 +3561,7 @@ function renderHeatmap(){
  let el=document.getElementById("heatmapCard");
  if(!el){
   el=document.createElement("div");el.id="heatmapCard";
-  const home=document.getElementById("studentHome");
-  home.parentElement.insertBefore(el,home);
+  document.getElementById("view-passport").appendChild(el);
  }
  const now=new Date(),y=now.getFullYear(),m=now.getMonth();
  const days=new Date(y,m+1,0).getDate();
@@ -3545,7 +3608,7 @@ submitExam=function(auto){const before=(state.attempts||[]).length;_submitExam(a
 const _endFocus=endFocus;
 endFocus=function(){_endFocus();bumpActivity(2);};
 const _show7=show;
-show=function(view){_show7(view);if(view==="dashboard")renderHeatmap();};
+show=function(view){_show7(view);if(view==="passport")renderHeatmap();};
 renderHeatmap();
 
 
@@ -3564,8 +3627,7 @@ function renderMuseum(){
  let el=document.getElementById("museumCard");
  if(!el){
   el=document.createElement("div");el.id="museumCard";
-  const home=document.getElementById("studentHome");
-  home.parentElement.insertBefore(el,home);
+  document.getElementById("view-passport").appendChild(el);
  }
  const list=state.mistakes||[];
  const open=list.filter(m=>!m.overcome).length;
@@ -3637,7 +3699,7 @@ submitExam=function(auto){
  renderMuseum();
 };
 const _show8=show;
-show=function(view){_show8(view);if(view==="dashboard")renderMuseum();};
+show=function(view){_show8(view);if(view==="passport")renderMuseum();};
 renderMuseum();
 
 /* ---------- init ---------- */
@@ -3937,6 +3999,171 @@ function printResume(){
  w.document.write(`<html><head><title>Verified Resume</title></head><body style="font-family:Inter,Arial,sans-serif;padding:24px">${sheet}<script>window.print()<\/script></body></html>`);
  w.document.close();
 }
+
+
+/* Jump-to-feature chips per page + back-to-top (no endless scrolling) */
+(function(){
+ function buildJump(view){
+  const sec=document.getElementById("view-"+view);if(!sec)return;
+  sec.querySelectorAll(".jumpbar").forEach(x=>x.remove());
+  const cards=[...sec.querySelectorAll(":scope .card h3")].slice(0,10);
+  if(cards.length<3)return;
+  const bar=document.createElement("div");bar.className="jumpbar";
+  bar.innerHTML=cards.map((h3,i)=>{
+   const label=h3.textContent.replace(/\s+/g," ").trim().slice(0,34);
+   return `<button data-jump="${i}">${label}</button>`;}).join("");
+  const lead=sec.querySelector(".lead")||sec.querySelector("h2");
+  if(lead)lead.after(bar);else sec.prepend(bar);
+  bar.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{
+   const target=cards[+b.dataset.jump].closest(".card");
+   if(target)target.scrollIntoView({behavior:"smooth",block:"start"});});
+ }
+ const _showJump=show;show=function(v){_showJump(v);setTimeout(()=>buildJump(v),60);};
+ const btn=document.createElement("button");btn.id="toTop";btn.textContent="↑";btn.title="Back to top";
+ btn.onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
+ document.body.appendChild(btn);
+ window.addEventListener("scroll",()=>btn.classList.toggle("show",window.scrollY>650),{passive:true});
+})();
+
+
+/* ===== Scroll solution v2 ===== */
+(function(){
+ const prog=document.createElement("div");prog.id="scrollProgress";document.body.appendChild(prog);
+ window.addEventListener("scroll",()=>{
+  const max=document.documentElement.scrollHeight-innerHeight;
+  prog.style.width=(max>0?scrollY/max*100:0)+"%";
+  /* scrollspy: highlight jump chip of card in view */
+  document.querySelectorAll(".jumpbar button").forEach(b=>b.classList.remove("spy"));
+  const sec=document.querySelector("section.view.active");if(!sec)return;
+  const cards=[...sec.querySelectorAll(":scope .card h3")].slice(0,10);
+  let best=-1,bestTop=-1e9;
+  cards.forEach((h3,i)=>{const t=h3.closest(".card").getBoundingClientRect().top;
+   if(t<220&&t>bestTop){bestTop=t;best=i;}});
+  const chip=sec.querySelector(`.jumpbar button[data-jump="${best}"]`);
+  if(chip)chip.classList.add("spy");
+ },{passive:true});
+
+ /* Feature index for command palette */
+ const FEATURES=[
+  ["🏠 Home dashboard","dashboard"],["🏆 Leaderboard podium","dashboard"],["🔥 Activity heatmap","dashboard"],
+  ["📝 Secure Exam","exam"],["🎯 Company Roadmap","gap"],["📅 Placement Drive Tracker","gap"],
+  ["🏢 Company Requirements","gap"],["🧭 Career Tracks","tracks"],["🚀 Career Simulator","simulator"],
+  ["🧭 Career Compass","compass"],["🎤 Mock Interview","interview"],["🧰 Tools","tools"],
+  ["🤖 AI Doubt Solver","tools"],["🐙 GitHub Analyzer","tools"],["🏅 Certificates","tools"],
+  ["👤 Profile & Passport","passport"],["📄 Verified Resume Builder","passport"],
+  ["🏛️ Museum of Mistakes","passport"],["🧑‍🏫 Faculty","faculty"],["💼 Recruiter","recruiter"],
+ ];
+ const ov=document.createElement("div");ov.id="cmdOverlay";
+ ov.innerHTML=`<div id="cmdBox"><input id="cmdInput" placeholder="🔍 Search any feature… (Esc to close)">
+   <div id="cmdResults"></div></div>`;
+ document.body.appendChild(ov);
+ const input=ov.querySelector("#cmdInput"),res=ov.querySelector("#cmdResults");
+ function renderCmd(q){
+  const list=FEATURES.filter(([n])=>n.toLowerCase().includes(q.toLowerCase()));
+  res.innerHTML=list.map(([n,v],i)=>`<button data-v="${v}" data-n="${n}" class="${i===0?"sel":""}">${n}<small>${v}</small></button>`).join("")
+   ||"<p style='padding:16px;color:#64748b'>No feature found.</p>";
+  res.querySelectorAll("button").forEach(b=>b.onclick=()=>goCmd(b));
+ }
+ function goCmd(b){
+  ov.classList.remove("open");show(b.dataset.v);
+  setTimeout(()=>{
+   const sec=document.getElementById("view-"+b.dataset.v);
+   const key=b.dataset.n.replace(/^[^\w]+/,"").split(" ").slice(0,2).join(" ").toLowerCase();
+   const h3=[...sec.querySelectorAll(".card h3")].find(x=>x.textContent.toLowerCase().includes(key.split(" ")[0]));
+   if(h3)h3.closest(".card").scrollIntoView({behavior:"smooth",block:"start"});
+   else window.scrollTo({top:0,behavior:"smooth"});
+  },120);
+ }
+ function openCmd(){ov.classList.add("open");input.value="";renderCmd("");setTimeout(()=>input.focus(),30);}
+ input.addEventListener("input",()=>renderCmd(input.value));
+ input.addEventListener("keydown",e=>{
+  if(e.key==="Enter"){const first=res.querySelector("button");if(first)goCmd(first);}
+  if(e.key==="Escape")ov.classList.remove("open");});
+ ov.addEventListener("click",e=>{if(e.target===ov)ov.classList.remove("open");});
+ document.addEventListener("keydown",e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openCmd();}});
+/* Ctrl+K kept as shortcut only; visual mega-menu is the main discovery */
+
+ /* Mobile bottom dock */
+ const dock=document.createElement("div");dock.id="dock";
+ dock.innerHTML=[["home","🏠","Home"],["exam","📝","Exam"],["career","🎯","Career"],["lab","🧪","Lab"],["profile","👤","Profile"]]
+  .map(([g,ic,label])=>`<button data-dock="${g}"><span>${ic}</span>${label}</button>`).join("");
+ document.body.appendChild(dock);
+ dock.querySelectorAll("[data-dock]").forEach(b=>b.onclick=()=>{
+  const navBtn=document.querySelector(`#nav button[data-group="${b.dataset.dock}"]`);
+  if(navBtn)navBtn.click();window.scrollTo({top:0,behavior:"smooth"});});
+ setInterval(()=>{
+  dock.querySelectorAll("[data-dock]").forEach(b=>
+   b.classList.toggle("active",b.dataset.dock===curGroup));
+ },700);
+})();
+
+
+/* ===== Proper placement + visual mega-menu (discover by seeing) ===== */
+const MEGA={
+ career:[["🎯","Company Roadmap","Gap vs target company + 12-week plan","gap","roadmap"],
+         ["📅","Placement Drives","Eligibility checked against your readiness","gap","drive"],
+         ["🏢","Entry Requirements","Eligibility, rounds, courses, certifications","gap","requirements"],
+         ["🧭","Career Tracks","8 tracks with skills and projects","tracks",""]],
+ lab:[["🚀","Career Simulator","Work in 8 virtual companies","simulator",""],
+      ["🧭","Career Compass","Find your best-fit track","compass",""],
+      ["🎤","Mock Interview","Practice with scoring","interview",""],
+      ["🤖","AI Doubt Solver","Step-by-step explanations","tools","doubt"],
+      ["🐙","GitHub Analyzer","Proof-of-work score","tools","github"],
+      ["🏢","OA Simulator","TCS / Infosys / Microsoft patterns","tools","oa"]],
+ profile:[["👤","Passport","Verified profile + QR proof","passport","passport"],
+          ["📄","Verified Resume","QR-verified, company match %","passport","resume"],
+          ["🟩","Activity Heatmap","Your daily consistency","passport","heatmap"],
+          ["🏛️","Museum of Mistakes","Private exhibits until overcome","passport","museum"],
+          ["🏅","Certificates","Record + verify credentials","tools","certificate"]],
+ exam:[["📝","Secure Exam","Camera + fullscreen proctored","exam",""],
+       ["📅","Weekly Tests","Mon–Fri schedule + Overall Year %","exam","week"]],
+};
+(function(){
+ const header=document.querySelector("header");
+ const mega=document.createElement("div");mega.id="megaMenu";header.appendChild(mega);
+ let openGroup=null;
+ function closeMega(){mega.classList.remove("open");openGroup=null;}
+ function openMega(group){
+  const items=MEGA[group];if(!items){closeMega();return;}
+  openGroup=group;
+  mega.innerHTML=`<div class="mega-grid">${items.map(([ic,t,d,v,key])=>
+   `<button class="mega-item" data-v="${v}" data-key="${key}"><span class="ic">${ic}</span>
+     <span><b>${t}</b><small>${d}</small></span></button>`).join("")}</div>`;
+  mega.classList.add("open");
+  mega.querySelectorAll(".mega-item").forEach(b=>b.onclick=()=>{
+   closeMega();show(b.dataset.v);
+   setTimeout(()=>{
+    const sec=document.getElementById("view-"+b.dataset.v);
+    const key=b.dataset.key;
+    const target=key?[...sec.querySelectorAll(".card h3,.card")].find(x=>x.textContent.toLowerCase().includes(key)):null;
+    if(target)(target.closest(".card")||target).scrollIntoView({behavior:"smooth",block:"start"});
+    else window.scrollTo({top:0,behavior:"smooth"});
+   },140);});
+ }
+ document.getElementById("nav").addEventListener("click",e=>{
+  const g=e.target.dataset&&e.target.dataset.group;if(!g)return;
+  if(MEGA[g]){ if(openGroup===g)closeMega(); else openMega(g); }
+  else closeMega();
+ });
+ document.addEventListener("click",e=>{
+  if(!e.target.closest("header"))closeMega();});
+ /* Home: visual Explore map so first screen shows everything cleanly */
+ const home=document.getElementById("view-dashboard");
+ if(home&&!document.getElementById("exploreMap")){
+  const wrap=document.createElement("div");wrap.id="exploreMap";
+  wrap.innerHTML=`<h3 style="margin-top:22px">🧭 Explore SkillBridge</h3>
+   <div class="explore-grid">${Object.entries(MEGA).flatMap(([g,items])=>items.slice(0,2)).map(([ic,t,d,v,key])=>
+    `<button class="mega-item" data-v="${v}" data-key="${key}"><span class="ic">${ic}</span>
+      <span><b>${t}</b><small>${d}</small></span></button>`).join("")}</div>`;
+  home.appendChild(wrap);
+  wrap.querySelectorAll(".mega-item").forEach(b=>b.onclick=()=>{
+   show(b.dataset.v);
+   setTimeout(()=>{const sec=document.getElementById("view-"+b.dataset.v);
+    const t=b.dataset.key?[...sec.querySelectorAll(".card")].find(x=>x.textContent.toLowerCase().includes(b.dataset.key)):null;
+    if(t)t.scrollIntoView({behavior:"smooth",block:"start"});},140);});
+ }
+})();
 
 </script>
 </body>
