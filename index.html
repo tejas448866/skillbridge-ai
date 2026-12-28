@@ -812,7 +812,7 @@ body.logged-in .dock,body.login-mode .dock{display:none}
   <!-- DASHBOARD -->
   <section class="view active" id="view-dashboard">
     <h2>Student command center</h2>
-    <div id="studentHome"></div>
+    <div id="studentHome"></div><div id="leaderboardCard"></div>
     <p class="lead">Nine modules, one loop. Everything below updates from your verified exam result and the track/company you choose — not from self-ratings.</p>
     <div class="grid g3">
       <div class="card"><h3>🎯 My Skills <span class="tag ok" id="skillSource">self-rated</span></h3><div id="skillBars"></div></div>
@@ -941,7 +941,7 @@ body.logged-in .dock,body.login-mode .dock{display:none}
       <span class="status" id="gapMeta"></span>
     </div>
     <div class="card"><div style="overflow-x:auto"><table id="gapTable"></table></div></div>
-    <div class="card" style="margin-top:16px"><h3>🚀 Your next actions, in priority order</h3><ul class="clean" id="gapActions"></ul></div><div class="card" style="margin-top:16px"><h3>🏢 Entry-level requirements — before you apply</h3><div id="companyReq" style="margin-top:12px"></div></div><div class="card" style="margin-top:16px"><h3>🗺️ Company roadmap — 12-week plan</h3><p class="status" id="roadmapMeta"></p><div id="companyRoadmap" style="margin-top:12px;display:grid;gap:10px"></div></div>
+    <div class="card" style="margin-top:16px"><h3>🚀 Your next actions, in priority order</h3><ul class="clean" id="gapActions"></ul></div><div class="card" style="margin-top:16px"><h3>📅 Placement Drive Tracker</h3><div id="driveTracker" style="margin-top:12px;display:grid;gap:10px"></div></div><div class="card" style="margin-top:16px"><h3>🏢 Entry-level requirements — before you apply</h3><div id="companyReq" style="margin-top:12px"></div></div><div class="card" style="margin-top:16px"><h3>🗺️ Company roadmap — 12-week plan</h3><p class="status" id="roadmapMeta"></p><div id="companyRoadmap" style="margin-top:12px;display:grid;gap:10px"></div></div>
   </section>
 
   <!-- FACULTY -->
@@ -1027,6 +1027,11 @@ body.logged-in .dock,body.login-mode .dock{display:none}
           <button class="btn ghost" onclick="startOA('Microsoft')">Microsoft</button></p>
         <div id="oaOut" style="margin-top:14px"></div></div>
     </div>
+    <div class="card" style="margin-top:18px"><h3>🤖 AI Doubt Solver <span class="tag ok">exam-safe</span></h3>
+      <p style="color:var(--muted)">Ask any concept or paste a code error — step-by-step explanation plus a similar practice question. Locked automatically during a live examination.</p>
+      <textarea id="doubtText" rows="4" placeholder="e.g. Why is binary search O(log n)? / My code gives index out of range…" style="width:100%;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px"></textarea>
+      <p style="margin-top:10px"><button class="btn" onclick="solveDoubt()">Explain step by step</button></p>
+      <div id="doubtOut" style="margin-top:12px"></div></div>
     <div class="card" style="margin-top:18px" id="dailyCard"></div>
   </section>
 
@@ -3603,6 +3608,71 @@ renderDashboard();renderTracks();renderGap();renderStudentHome();renderClass();
   });
 })();
 
+
+
+/* ===== v20 Top 3: leaderboard podium, AI doubt solver, drive tracker ===== */
+function renderLeaderboard(){
+ const el=document.getElementById("leaderboardCard");if(!el)return;
+ const rows=classRows().filter(r=>r.score!=null).sort((a,b)=>b.score-a.score);
+ const medals=["🥇","🥈","🥉"];
+ const podium=[rows[1],rows[0],rows[2]].filter(Boolean);
+ const heights=[86,118,66];
+ el.innerHTML=`<div class="card" style="margin:18px 0"><h3>🏆 Class Leaderboard — weekly podium</h3>
+  <div style="display:flex;align-items:flex-end;justify-content:center;gap:18px;margin:22px 0 8px">
+  ${podium.map((r,i)=>{const rank=rows.indexOf(r);return `<div style="text-align:center;width:31%">
+    <div style="font-size:2rem">${medals[rank]}</div><b>${r.name}</b><div style="color:var(--teal);font-weight:800">${r.score}/100</div>
+    <div style="height:${heights[i]}px;margin-top:8px;border-radius:14px 14px 0 0;background:linear-gradient(180deg,${rank===0?"#f59e0b,#fbbf24":rank===1?"#94a3b8,#cbd5e1":"#b45309,#d97706"});display:grid;place-items:center;color:#fff;font-size:1.6rem;font-weight:900">${rank+1}</div></div>`}).join("")}
+  </div>
+  <div style="overflow-x:auto"><table><tr><th>Rank</th><th>Student</th><th>Track</th><th>Score</th><th>Trend</th></tr>
+  ${rows.map((r,i)=>{const a=r.attempts||[];const d=a.length>1?a[a.length-1]-a[a.length-2]:0;
+    return `<tr style="${r.me?"background:#eef2ff;font-weight:800":""}"><td>${medals[i]||"#"+(i+1)}</td><td>${r.name}</td><td>${r.track}</td><td>${r.score}</td><td>${d>0?"▲ +"+d:d<0?"▼ "+d:"—"}</td></tr>`}).join("")}
+  </table></div>
+  <p class="status" style="margin-top:10px">Your row is real (verified exam score); classmates are labelled demo data until the full-class backend is live. Rank updates after every test.</p></div>`;
+}
+const DOUBT_KB=[
+ [/binary search|log n/i,"Binary search halves the search space every step: compare with the middle element, discard half. 1,000 elements → 500 → 250 → … → 1 in about 10 steps, which is log₂(1000). That halving is exactly why it is O(log n), not O(n).","Write binary search for a rotated sorted array and state its complexity."],
+ [/index|out of range|out of bounds/i,"Index errors mean you accessed a position that does not exist. Check three things: (1) loop condition uses < length, not <=; (2) index is never negative; (3) empty input is handled before accessing element 0. Print the index and length right before the crash line to see it.","Fix: for i in range(len(a)+1): print(a[i]) — rewrite it safely."],
+ [/recursion|base case|stack overflow/i,"Every recursion needs a base case that stops it, and each call must move closer to that base case. Stack overflow = the base case was never reached. Trace the smallest input by hand first.","Write factorial with a base case, then trace fact(3) call by call."],
+ [/oop|encapsulation|abstraction|inheritance|polymorphism/i,"Encapsulation = bundling data with methods and hiding internals (private fields + getters). Abstraction = showing only what matters (interface). Inheritance = reuse via is-a. Polymorphism = same call, different behaviour per object.","Design a BankAccount class showing encapsulation + one polymorphic method."],
+ [/sql|join|normali/i,"JOIN combines rows from two tables on a matching key. INNER JOIN keeps only matches; LEFT JOIN keeps all left rows. Normalisation removes duplicate data: 1NF atomic values, 2NF no partial dependency, 3NF no transitive dependency.","Write a query: students with their department names, including students with no department."],
+ [/complexity|big o|time complexity/i,"Big-O describes how runtime grows as input grows, ignoring constants. One loop over n = O(n). Nested loops = O(n²). Halving each step = O(log n). Always state the worst case unless asked otherwise.","What is the complexity of two separate loops over n, one after another? Why?"],
+ [/pointer|null|segfault/i,"A null/segfault means dereferencing memory you do not own. Check: pointer initialised? Memory allocated before use? Freed memory accessed again? Initialise pointers to NULL and check before every dereference.","Find the bug: int *p; *p = 10; — explain and fix it."],
+];
+function solveDoubt(){
+ const out=document.getElementById("doubtOut");
+ if(typeof exam!=="undefined"&&exam.running){out.innerHTML="<div class='banner bad show'>🔒 Doubt Solver is locked during a live examination. It unlocks after submission.</div>";return;}
+ const q=(document.getElementById("doubtText").value||"").trim();
+ if(q.length<4){out.innerHTML="<p class='status'>Type your doubt first — a concept, or paste the error you are stuck on.</p>";return;}
+ const hit=DOUBT_KB.find(([re])=>re.test(q));
+ const body=hit?hit[1]:"Break it into three steps: (1) What exactly is the input and expected output? Write one tiny example by hand. (2) Which single line/concept behaves differently from your expectation? Isolate it. (3) Fix only that, re-run the tiny example, then test an edge case (empty / single element / maximum). Most doubts collapse at step 1.";
+ const practice=hit?hit[2]:"Take your doubt, shrink it to the smallest example that still fails, and solve that first.";
+ out.innerHTML=`<div style="background:#f6f8ff;border:1px solid var(--line);border-radius:14px;padding:16px">
+  <b>Step-by-step explanation</b><p style="margin:8px 0;line-height:1.75">${body}</p>
+  <b>🎯 Similar practice question</b><p style="margin:8px 0">${practice}</p>
+  <p class="status">Rule-based tutor in this build; LLM doubt-solving is Phase 2. Saved to your Private Museum if you mark it as a mistake.</p></div>`;
+}
+const DRIVES=[
+ {company:"TCS",role:"Ninja / Digital (NQT)",date:"2027-01-20",bar:60,need:"DSA"},
+ {company:"Infosys",role:"Systems Engineer / SP",date:"2027-01-27",bar:62,need:"DSA"},
+ {company:"Amazon",role:"SDE Intern",date:"2027-02-03",bar:84,need:"DSA"},
+ {company:"Microsoft",role:"SDE Intern",date:"2027-02-10",bar:82,need:"OOP"},
+ {company:"Google",role:"SWE Intern",date:"2027-02-17",bar:88,need:"DSA"},
+ {company:"High-growth Startup",role:"SDE Intern → PPO",date:"2027-01-15",bar:72,need:"Projects"},
+];
+function renderDrives(){
+ const el=document.getElementById("driveTracker");if(!el)return;
+ const r=readiness();const today=new Date();
+ el.innerHTML=DRIVES.map(d=>{
+  const days=Math.ceil((new Date(d.date)-today)/86400000);
+  const gap=d.bar-r;const ok=gap<=0;
+  return `<div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;background:${ok?"#ecfdf5":"#fff7ed"};border:1px solid var(--line);border-radius:14px;padding:14px 16px">
+   <span><b>${d.company}</b> · ${d.role}<br><small style="color:var(--muted)">Drive: ${new Date(d.date).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})} · ${days>0?days+" days left":"closing soon"} · bar ≈ ${d.bar}%</small></span>
+   <span class="pill ${ok?"good":"improve"}">${ok?"✅ Eligible — apply":"Not yet · "+d.need+" gap "+gap+" pts"}</span></div>`}).join("")
+  +`<p class="status">Eligibility uses your current readiness (${r}%). Raise it via verified exams + roadmap weeks. Drive dates are demo schedule — confirm on your college placement portal.</p>`;
+}
+function renderTop3(){try{renderLeaderboard();renderDrives();}catch(e){}}
+const _showTop3=show;show=function(v){_showTop3(v);renderTop3();};
+setTimeout(renderTop3,600);
 
 </script>
 </body>
