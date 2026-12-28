@@ -11,7 +11,7 @@ Cognizant Technoverse 2026 (Unstop) · EdTech · Secure Assessment · Career AI
 ## AWS Amplify Your Ideas entry (#social-good)
 
 Deployed on **AWS Amplify** (free tier, static hosting via `amplify.yml`).
-Live app, demo video and Builder Center article links are in the submission.
+Live app: https://skillbridge-ai.amplify.app/ · Demo video and Builder Center article links are in the submission.
 Category: #social-good — education. Licence: MIT (see LICENSE).
 
 ## Run it (30 seconds, no build step)
