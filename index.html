@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <title>SkillBridge AI — Assess. Guide. Upskill. Stand Out.</title>
 <meta name="description" content="Secure Examination Integrity & Personalized Career-Readiness Ecosystem. Verify → Diagnose → Guide.">
 <style>
@@ -373,6 +373,24 @@ body.logged-in #userChip{display:inline-flex}
   .answer-sheet .q::after,.omr i,.code-type,.timer-ring .ring-fg,.scan-line{animation:none}
   .answer-sheet .q::after{width:100%}.code-type{width:19ch}
 }
+
+
+/* ===== v19 Typography: Sora display + Plus Jakarta Sans body ===== */
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.01em}
+h1,h2,h3,h4,.logo,.btn,.hero-stats b,.float-card b,.flow-row b,.section-head h2,.cta-band h2,
+.circular-badge text,.dock-item span,.timer,.answer-sheet h4{font-family:'Sora','Plus Jakarta Sans',sans-serif}
+h2{letter-spacing:-.02em;font-weight:800}
+h3{letter-spacing:-.015em;font-weight:700}
+.card h3{position:relative;padding-bottom:8px}
+.card h3::after{content:"";position:absolute;left:0;bottom:0;width:44px;height:3px;border-radius:99px;
+  background:linear-gradient(90deg,#4f46e5,#0d9488)}
+.lead{font-size:1.02rem;line-height:1.7}
+.btn{letter-spacing:.02em;font-weight:700}
+input,select,textarea{font-family:'Plus Jakarta Sans',sans-serif;font-weight:600}
+label{font-weight:700}
+table th{font-family:'Sora',sans-serif;letter-spacing:.04em;text-transform:uppercase;font-size:.78rem}
+.status{font-weight:600}
+b,strong{font-weight:800}
 
 /* ===== Demo Mode v4 ===== */
 .next-action{border-radius:20px;padding:26px;color:#fff;margin-bottom:18px;
