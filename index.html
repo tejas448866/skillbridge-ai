@@ -317,6 +317,63 @@ body.logged-in #userChip{display:inline-flex}
   .scroll-float{opacity:1;transform:none;transition:none}
 }
 
+/* ===== v17 Login examination scene: animated answer sheet, OMR bubbles,
+   timer ring, code window, shield pulse, floating marks ===== */
+.exam-scene{position:relative;z-index:1;margin-top:30px;height:250px;perspective:900px}
+.answer-sheet{position:absolute;left:6px;top:8px;width:215px;background:#fff;color:#17203a;border-radius:16px;
+  padding:16px 18px;box-shadow:0 24px 48px rgba(0,0,0,.35);transform:rotate(-5deg);
+  animation:sheetFloat 6s ease-in-out infinite alternate}
+@keyframes sheetFloat{from{transform:rotate(-5deg) translateY(0)}to{transform:rotate(-2deg) translateY(-14px)}}
+.answer-sheet h4{font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:#4f46e5}
+.answer-sheet .q{height:8px;border-radius:99px;background:#e2e8f0;margin:10px 0 8px;position:relative;overflow:hidden}
+.answer-sheet .q::after{content:"";position:absolute;inset:0;width:0;background:linear-gradient(90deg,#4f46e5,#0d9488);
+  animation:qFill 4.5s ease-in-out infinite}
+.answer-sheet .q:nth-child(3)::after{animation-delay:.7s}.answer-sheet .q:nth-child(5)::after{animation-delay:1.4s}
+@keyframes qFill{0%{width:0}55%,100%{width:100%}}
+.omr{display:flex;gap:8px;margin:6px 0 2px}
+.omr i{width:20px;height:20px;border-radius:50%;border:2px solid #c7d2fe;display:grid;place-items:center;
+  font-style:normal;font-size:.62rem;font-weight:800;color:#64748b;animation:omrPop 4.5s ease-in-out infinite}
+.omr i.on{background:#4f46e5;border-color:#4f46e5;color:#fff}
+.omr i:nth-child(2){animation-delay:.35s}.omr i:nth-child(3){animation-delay:.7s}.omr i:nth-child(4){animation-delay:1.05s}
+@keyframes omrPop{0%,100%{transform:scale(1)}12%{transform:scale(1.28)}24%{transform:scale(1)}}
+.sheet-tick{position:absolute;right:-16px;top:-16px;width:46px;height:46px;border-radius:50%;
+  background:linear-gradient(135deg,#0d9488,#22c55e);display:grid;place-items:center;color:#fff;font-size:1.3rem;font-weight:900;
+  box-shadow:0 12px 26px rgba(13,148,136,.5);animation:tickPulse 2.6s ease-in-out infinite}
+@keyframes tickPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14) rotate(6deg)}}
+.code-win{position:absolute;right:2px;top:34px;width:225px;background:rgba(8,10,26,.88);border:1px solid rgba(255,255,255,.22);
+  border-radius:16px;padding:14px 16px;box-shadow:0 24px 48px rgba(0,0,0,.4);transform:rotate(4deg);
+  animation:codeFloat 7s ease-in-out infinite alternate;font-family:ui-monospace,Menlo,monospace}
+@keyframes codeFloat{from{transform:rotate(4deg) translateY(0)}to{transform:rotate(1deg) translateY(-16px)}}
+.code-win .dots{display:flex;gap:6px;margin-bottom:10px}
+.code-win .dots i{width:10px;height:10px;border-radius:50%}
+.code-win p{margin:0;font-size:.78rem;line-height:1.75;color:#a5f3fc;white-space:nowrap;overflow:hidden}
+.code-win .kw{color:#f0abfc}.code-win .fn{color:#fcd34d}.code-win .ok{color:#4ade80;font-weight:700}
+.code-type{display:inline-block;overflow:hidden;vertical-align:bottom;white-space:nowrap;
+  animation:codeType 4.5s steps(22) infinite}
+@keyframes codeType{0%{width:0}55%,100%{width:19ch}}
+.timer-ring{position:absolute;left:47%;bottom:2px;width:92px;height:92px;animation:sheetFloat 5.4s ease-in-out infinite alternate}
+.timer-ring svg{transform:rotate(-90deg)}
+.timer-ring .ring-bg{fill:rgba(255,255,255,.14);stroke:rgba(255,255,255,.25);stroke-width:7}
+.timer-ring .ring-fg{fill:none;stroke:#fcd34d;stroke-width:7;stroke-linecap:round;stroke-dasharray:251;
+  animation:ringRun 9s linear infinite}
+@keyframes ringRun{from{stroke-dashoffset:251}to{stroke-dashoffset:0}}
+.timer-ring b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:.95rem}
+.scan-line{position:absolute;left:0;right:0;height:3px;top:0;border-radius:99px;
+  background:linear-gradient(90deg,transparent,#2dd4bf,transparent);opacity:.75;animation:scanMove 5s ease-in-out infinite alternate}
+@keyframes scanMove{from{top:2%}to{top:96%}}
+.float-mark{position:absolute;z-index:1;font-weight:900;color:rgba(255,255,255,.9);
+  text-shadow:0 6px 18px rgba(0,0,0,.35);animation:markFloat 6s ease-in-out infinite alternate}
+@keyframes markFloat{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-24px) rotate(7deg)}}
+.shield-badge{position:absolute;right:26px;bottom:8px;z-index:1;display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:8px 14px;
+  font-size:.8rem;font-weight:800;color:#fff;backdrop-filter:blur(6px);animation:tickPulse 3.4s ease-in-out infinite}
+@media(max-width:560px){.exam-scene{height:230px}.code-win{display:none}.timer-ring{left:auto;right:8px}}
+@media (prefers-reduced-motion:reduce){
+  .answer-sheet,.code-win,.timer-ring,.sheet-tick,.shield-badge,.float-mark,
+  .answer-sheet .q::after,.omr i,.code-type,.timer-ring .ring-fg,.scan-line{animation:none}
+  .answer-sheet .q::after{width:100%}.code-type{width:19ch}
+}
+
 /* ===== Demo Mode v4 ===== */
 .next-action{border-radius:20px;padding:26px;color:#fff;margin-bottom:18px;
   background:linear-gradient(120deg,#4f46e5,#7c3aed 55%,#0d9488);box-shadow:0 18px 40px rgba(79,70,229,.30)}
@@ -668,6 +725,33 @@ body.logged-in .dock,body.login-mode .dock{display:none}
         <div class="eyebrow" style="color:#fcd34d">SkillBridge AI</div>
         <h2>Assess. Guide.<br>Upskill. Stand Out.</h2>
         <p>One login for your verified exams, skill diagnosis, company roadmaps and achievement passport.</p>
+        <div class="exam-scene" aria-hidden="true">
+          <div class="scan-line"></div>
+          <span class="float-mark" style="left:44%;top:-6px;font-size:1.5rem;color:#fcd34d">A+</span>
+          <span class="float-mark" style="right:38%;top:16px;font-size:1.05rem;animation-delay:-2s">&lt;/&gt;</span>
+          <span class="float-mark" style="left:38%;bottom:26px;font-size:1.2rem;color:#5eead4;animation-delay:-3.5s">100</span>
+          <div class="answer-sheet">
+            <div class="sheet-tick">✓</div>
+            <h4>Answer Sheet</h4>
+            <div class="q"></div>
+            <div class="omr"><i>A</i><i class="on">B</i><i>C</i><i>D</i></div>
+            <div class="q"></div>
+            <div class="omr"><i class="on">A</i><i>B</i><i>C</i><i>D</i></div>
+            <div class="q"></div>
+          </div>
+          <div class="code-win">
+            <div class="dots"><i style="background:#f87171"></i><i style="background:#fcd34d"></i><i style="background:#4ade80"></i></div>
+            <p><span class="kw">function</span> <span class="fn">solve</span>(arr) {</p>
+            <p>&nbsp;&nbsp;<span class="code-type">return Math.max(...arr)</span></p>
+            <p>}</p>
+            <p class="ok">✓ hidden tests passed</p>
+          </div>
+          <div class="timer-ring">
+            <svg width="92" height="92" viewBox="0 0 92 92"><circle class="ring-bg" cx="46" cy="46" r="40"/><circle class="ring-fg" cx="46" cy="46" r="40"/></svg>
+            <b>45:00</b>
+          </div>
+          <div class="shield-badge">🛡️ Proctored · No copy-paste</div>
+        </div>
         <div class="login-feats">
           <div><span>🛡️</span><span><b>Secure coding exams</b>Proctored, manually typed, hidden test cases.</span></div>
           <div><span>📈</span><span><b>Real skill scores</b>100-mark rubric — not self-ratings.</span></div>
