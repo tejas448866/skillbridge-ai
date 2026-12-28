@@ -584,6 +584,24 @@ section.view>h2{animation:blurIn .8s cubic-bezier(.2,.8,.25,1)}
  .grad-anim,.marquee-track,.float-orb,.card{animation:none}
  .reveal{opacity:1;transform:none}#blobCursor{display:none}}
 
+
+#alertBell{position:relative}
+#alertBell .badge{position:absolute;top:-6px;right:-6px;background:#e11d48;color:#fff;border-radius:999px;
+ min-width:20px;height:20px;display:grid;place-items:center;font-size:.7rem;font-weight:900;padding:0 5px}
+#alertPanel{position:absolute;right:0;top:calc(100% + 10px);width:min(380px,92vw);z-index:75;display:none;
+ background:rgba(255,255,255,.98);border:1px solid rgba(199,210,254,.9);border-radius:20px;
+ box-shadow:0 32px 70px rgba(49,46,129,.30);padding:16px;color:#0f172a}
+#alertPanel.open{display:block;animation:viewIn .3s}
+body.dark-premium #alertPanel{background:rgba(11,18,38,.98);color:#eef2fb}
+.drive-filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.drive-filters button{border:1.5px solid #c7d2fe;background:rgba(255,255,255,.9);color:#3730a3;font-weight:900;
+ border-radius:999px;padding:8px 16px;cursor:pointer;transition:all .18s}
+.drive-filters button.on{background:linear-gradient(135deg,#4f46e5,#0d9488);color:#fff}
+#toastWrap{position:fixed;right:18px;bottom:92px;z-index:130;display:grid;gap:10px;max-width:min(380px,92vw)}
+.toast{background:linear-gradient(135deg,#312e81,#0f766e);color:#fff;border-radius:17px;padding:15px 18px;
+ box-shadow:0 24px 50px rgba(0,0,0,.32);animation:toastIn .45s cubic-bezier(.2,.8,.25,1)}
+@keyframes toastIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+
 /* ===== Demo Mode v4 ===== */
 .next-action{border-radius:20px;padding:26px;color:#fff;margin-bottom:18px;
   background:linear-gradient(120deg,#4f46e5,#7c3aed 55%,#0d9488);box-shadow:0 18px 40px rgba(79,70,229,.30)}
@@ -4381,6 +4399,91 @@ renderDrives=function(){
 };
 const _showRBAC=show;show=function(v){_showRBAC(v);drivesInit();renderDriveManager();renderDriveNotices();renderDrives();};
 setTimeout(()=>{drivesInit();renderDriveManager();renderDriveNotices();renderDrives();},800);
+
+
+/* ===== Schedule Change Alerts + drive status lifecycle ===== */
+function driveStatus(d){
+ if(d.status==="Cancelled")return "Cancelled";
+ if(d.status==="Postponed")return "Postponed";
+ const today=new Date();today.setHours(0,0,0,0);
+ const date=new Date(d.date+"T00:00:00");
+ if(date.getTime()===today.getTime())return "Ongoing";
+ if(date<today)return "Completed";
+ return "Upcoming";
+}
+let driveFilter="All";
+function setDriveFilter(f){driveFilter=f;renderDrives();}
+renderDrives=function(){
+ const el=document.getElementById("driveTracker");if(!el)return;
+ drivesInit();
+ const r=readiness();const today=new Date();
+ const counts={All:state.drives.length};
+ ["Upcoming","Ongoing","Postponed","Completed","Cancelled"].forEach(s=>
+  counts[s]=state.drives.filter(d=>driveStatus(d)===s).length);
+ const icons={Upcoming:"📅",Ongoing:"🟢",Postponed:"⏰",Completed:"✅",Cancelled:"❌"};
+ const list=state.drives.filter(d=>driveFilter==="All"||driveStatus(d)===driveFilter)
+  .sort((a,b)=>a.date.localeCompare(b.date));
+ el.innerHTML=`<div class="drive-filters">${["All","Upcoming","Ongoing","Postponed","Completed","Cancelled"]
+   .map(s=>`<button class="${driveFilter===s?"on":""}" onclick="setDriveFilter('${s}')">${icons[s]||"🗂️"} ${s} (${counts[s]})</button>`).join("")}</div>`
+  +(list.length?list.map(d=>{
+   const st=driveStatus(d);
+   const days=Math.ceil((new Date(d.date)-today)/86400000);
+   const gap=d.bar-r;const ok=gap<=0&&st!=="Cancelled"&&st!=="Completed";
+   const bg=st==="Cancelled"?"#fef2f2":st==="Ongoing"?"#ecfdf5":st==="Completed"?"#f1f5f9":st==="Postponed"?"#fffbeb":ok?"#ecfdf5":"#fff7ed";
+   return `<div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;background:${bg};border:1px solid var(--line);border-radius:14px;padding:14px 16px;opacity:${st==="Cancelled"||st==="Completed"?.7:1}">
+    <span><b>${d.company}</b> · ${d.role} <span class="tag ${st==="Cancelled"?"req":st==="Postponed"?"pref":st==="Ongoing"?"ok":"rec"}">${icons[st]} ${st}</span><br>
+    <small style="color:var(--muted)">${new Date(d.date).toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"})} · ${st==="Ongoing"?"happening today":days>0?days+" days left":st==="Completed"?"finished":""} · bar ≈ ${d.bar}%</small></span>
+    <span class="pill ${ok?"good":"improve"}">${st==="Cancelled"?"❌ Cancelled":st==="Completed"?"✅ Completed":ok?"✅ Eligible — apply":"Not yet · gap "+gap+" pts"}</span></div>`}).join("")
+   :`<p class="status">No ${driveFilter.toLowerCase()} drives.</p>`)
+  +`<p class="status">🔔 Schedule changes alert students & faculty instantly. Live schedule; confirm on placement portal.</p>`;
+};
+/* instant toast + bell notification center */
+function showToast(title,body){
+ let wrap=document.getElementById("toastWrap");
+ if(!wrap){wrap=document.createElement("div");wrap.id="toastWrap";document.body.appendChild(wrap);}
+ const t=document.createElement("div");t.className="toast";
+ t.innerHTML=`<b>${title}</b><br><span>${body}</span>`;
+ wrap.appendChild(t);setTimeout(()=>{t.style.opacity=0;t.style.transition="opacity .4s";
+  setTimeout(()=>t.remove(),420);},5200);
+}
+const _notifyAll=notifyAll;
+notifyAll=function(title,body){
+ _notifyAll(title,body);
+ showToast(title,body);
+ updateAlertBell();
+};
+function unreadAlerts(){
+ drivesInit();const role=driveRole();
+ return state.notifications.filter(n=>!(n.readBy||{})[role]).length;
+}
+function updateAlertBell(){
+ const b=document.getElementById("alertBell");if(!b)return;
+ const n=unreadAlerts();
+ b.innerHTML=`🔔${n?`<span class="badge">${n}</span>`:""}`;
+}
+(function(){
+ const lang=document.getElementById("langBtn");
+ if(lang&&!document.getElementById("alertBell")){
+  const bell=document.createElement("button");
+  bell.className="btn ghost";bell.id="alertBell";bell.style.padding="10px 14px";
+  bell.title="Schedule change alerts";bell.innerHTML="🔔";
+  const panel=document.createElement("div");panel.id="alertPanel";
+  lang.before(bell);bell.after(panel);
+  bell.onclick=e=>{e.stopPropagation();
+   drivesInit();
+   const role=driveRole();
+   panel.innerHTML=`<b>🔔 Schedule Change Alerts</b>`+(state.notifications.length?
+    state.notifications.slice(0,8).map(n=>`<div style="border-top:1px solid #e0e7ff;padding:11px 0">
+      <b>${n.title}</b><br><span>${n.body}</span><br>
+      <small style="color:#64748b">${new Date(n.at).toLocaleString("en-IN")}</small></div>`).join("")
+    :`<p style="color:#64748b;margin-top:10px">No schedule changes yet. Drive updates for students & faculty appear here instantly.</p>`);
+   panel.classList.toggle("open");
+   state.notifications.forEach(n=>{n.readBy=n.readBy||{};n.readBy[role]=1;});save();
+   setTimeout(updateAlertBell,300);};
+  document.addEventListener("click",e=>{if(!e.target.closest("#alertPanel"))panel.classList.remove("open");});
+ }
+ setTimeout(updateAlertBell,900);
+})();
 
 </script>
 </body>
