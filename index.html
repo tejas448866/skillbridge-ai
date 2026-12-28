@@ -602,18 +602,15 @@ body.logged-in .dock,body.login-mode .dock{display:none}
   <div class="hbar">
     <div class="logo"><span class="logo-mark">SB</span><span>Skill<span>Bridge</span> AI<small>Assess · Guide · Upskill · Stand Out</small></span></div>
     <nav id="nav">
-      <button data-view="dashboard" class="active">Dashboard</button>
-      <button data-view="tracks">Career Tracks</button>
-      <button data-view="exam">Secure Exam</button>
-      <button data-view="gap">Skill Gap</button>
-      <button data-view="compass">Compass</button>
-      <button data-view="simulator">Simulator</button>
-      <button data-view="interview">Interview</button>
-      <button data-view="tools">Tools</button>
-      <button data-view="faculty">Faculty</button>
-      <button data-view="recruiter">Recruiter</button>
-      <button data-view="passport">Passport</button>
+      <button data-group="home" class="active">🏠 Home</button>
+      <button data-group="exam">📝 Exam</button>
+      <button data-group="career">🎯 Career</button>
+      <button data-group="lab">🧪 Lab</button>
+      <button data-group="profile">👤 Profile</button>
+      <button data-group="faculty" id="navFaculty" style="display:none">🧑‍🏫 Faculty</button>
+      <button data-group="recruiter" id="navRecruiter" style="display:none">💼 Recruiter</button>
     </nav>
+    <div id="subNav" style="display:none;gap:8px;flex-wrap:wrap;margin:10px 0 0"></div>
     <span id="userChip"></span>
     <button class="btn ghost" id="langBtn" style="padding:10px 14px">🌐 EN</button>
     <button class="btn" id="loginBtn" style="padding:10px 22px">Login</button>
@@ -3673,6 +3670,67 @@ function renderDrives(){
 function renderTop3(){try{renderLeaderboard();renderDrives();}catch(e){}}
 const _showTop3=show;show=function(v){_showTop3(v);renderTop3();};
 setTimeout(renderTop3,600);
+
+
+/* ===== Preview restructure: 5-group nav + sub-chips + dashboard diet ===== */
+const NAV_GROUPS={
+ home:[["dashboard","🏠 Home"]],
+ exam:[["exam","📝 Secure Exam"]],
+ career:[["gap","🎯 Company Roadmap"],["tracks","🧭 Career Tracks"]],
+ lab:[["simulator","🚀 Simulator"],["compass","🧭 Compass"],["interview","🎤 Interview"],["tools","🧰 Tools & Doubts"]],
+ profile:[["passport","👤 Passport & Museum"]],
+ faculty:[["faculty","🧑‍🏫 Faculty"]],
+ recruiter:[["recruiter","💼 Recruiter"]],
+};
+let curGroup="home";
+function renderSubNav(){
+ const items=NAV_GROUPS[curGroup]||[];const bar=document.getElementById("subNav");
+ document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.group===curGroup));
+ if(items.length<2){bar.style.display="none";bar.innerHTML="";return;}
+ bar.style.display="flex";
+ bar.innerHTML=items.map(([v,label])=>`<button class="btn ghost subchip" data-sub="${v}" style="padding:8px 16px;border-radius:999px">${label}</button>`).join("");
+ bar.querySelectorAll(".subchip").forEach(c=>c.onclick=()=>{show(c.dataset.sub);markSub(c.dataset.sub);});
+}
+function markSub(view){
+ document.querySelectorAll(".subchip").forEach(c=>{
+  const on=c.dataset.sub===view;
+  c.style.background=on?"linear-gradient(135deg,#4f46e5,#0d9488)":"";
+  c.style.color=on?"#fff":"";});
+}
+document.getElementById("nav").addEventListener("click",e=>{
+ const g=e.target.dataset&&e.target.dataset.group;if(!g)return;
+ curGroup=g;renderSubNav();
+ const first=NAV_GROUPS[g][0][0];show(first);markSub(first);
+});
+/* keep group in sync when navigating from cards/buttons elsewhere */
+const _showGrp=show;show=function(v){
+ _showGrp(v);
+ for(const [g,items] of Object.entries(NAV_GROUPS))
+   if(items.some(([x])=>x===v)){curGroup=g;renderSubNav();markSub(v);break;}
+};
+/* role tabs only for faculty/recruiter */
+setInterval(()=>{
+ const role=(state.session||{}).role;
+ const f=document.getElementById("navFaculty"),r=document.getElementById("navRecruiter");
+ if(f)f.style.display=role==="faculty"?"":"none";
+ if(r)r.style.display=role==="recruiter"?"":"none";
+},800);
+/* dashboard diet: collapse detail cards behind one toggle */
+(function(){
+ const dash=document.getElementById("view-dashboard");if(!dash)return;
+ const grids=dash.querySelectorAll(".grid");
+ if(grids.length){
+  const wrap=document.createElement("div");wrap.id="dashMore";wrap.style.display="none";
+  grids.forEach(g=>wrap.appendChild(g));
+  const btn=document.createElement("button");btn.className="btn ghost";
+  btn.textContent="Show full dashboard details ▾";btn.style.margin="14px 0";
+  btn.onclick=()=>{const open=wrap.style.display!=="none";
+    wrap.style.display=open?"none":"block";
+    btn.textContent=open?"Show full dashboard details ▾":"Hide details ▴";};
+  dash.appendChild(btn);dash.appendChild(wrap);
+ }
+})();
+renderSubNav();
 
 </script>
 </body>
