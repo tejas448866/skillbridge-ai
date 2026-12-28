@@ -392,6 +392,14 @@ table th{font-family:'Sora',sans-serif;letter-spacing:.04em;text-transform:upper
 .status{font-weight:600}
 b,strong{font-weight:800}
 
+
+.login-feat{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;cursor:pointer;color:#fff;
+  background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:14px 16px;
+  backdrop-filter:blur(6px);font:inherit;transition:transform .18s,background .18s,border-color .18s}
+.login-feat:hover{transform:translateY(-3px) scale(1.015);background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.45)}
+.login-feat:active{transform:scale(.985)}
+.login-feat b{display:block}
+
 /* ===== Demo Mode v4 ===== */
 .next-action{border-radius:20px;padding:26px;color:#fff;margin-bottom:18px;
   background:linear-gradient(120deg,#4f46e5,#7c3aed 55%,#0d9488);box-shadow:0 18px 40px rgba(79,70,229,.30)}
@@ -771,9 +779,9 @@ body.logged-in .dock,body.login-mode .dock{display:none}
           <div class="shield-badge">🛡️ Proctored · No copy-paste</div>
         </div>
         <div class="login-feats">
-          <div><span>🛡️</span><span><b>Secure coding exams</b>Proctored, manually typed, hidden test cases.</span></div>
-          <div><span>📈</span><span><b>Real skill scores</b>100-mark rubric — not self-ratings.</span></div>
-          <div><span>🎯</span><span><b>Company roadmaps</b>Microsoft, Google, Amazon, TCS, Infosys &amp; startups.</span></div>
+          <button type="button" class="login-feat" data-goto="exam"><span>🛡️</span><span><b>Secure coding exams →</b>Proctored, manually typed, hidden test cases.</span></button>
+          <button type="button" class="login-feat" data-goto="dashboard"><span>📈</span><span><b>Real skill scores →</b>100-mark rubric — not self-ratings.</span></button>
+          <button type="button" class="login-feat" data-goto="gap"><span>🎯</span><span><b>Company roadmaps →</b>Microsoft, Google, Amazon, TCS, Infosys &amp; startups.</span></button>
         </div>
       </div>
       <div class="login-form">
@@ -796,8 +804,6 @@ body.logged-in .dock,body.login-mode .dock{display:none}
           <button class="btn ghost" id="demoFaculty" type="button">Demo faculty</button>
           <button class="btn ghost" id="demoRecruiter" type="button">Demo recruiter</button>
         </div>
-        <p class="status" style="margin-top:16px">Demo build: any email + 4-character password works. Real accounts with FastAPI + PostgreSQL are Phase 2 — no password is sent anywhere or stored.</p>
-        <p style="margin-top:10px" class="status">Login as Student, Faculty or Recruiter to enter SkillBridge AI.</p>
       </div>
     </div>
   </div>
@@ -1723,7 +1729,8 @@ function doLoginAs(email,role){
  }
  document.body.classList.remove("login-mode");document.body.classList.add("logged-in");
  $("#userChip").innerHTML=`<span class="avatar">${name[0]||"S"}</span> ${name} · ${role}`;
- show(role==="faculty"?"faculty":role==="recruiter"?"recruiter":"dashboard");
+ const dest=window.__pendingView||(role==="faculty"?"faculty":role==="recruiter"?"recruiter":"dashboard");
+ window.__pendingView=null;show(dest);
 }
 $("#doLogin").onclick=()=>{
  const email=$("#loginEmail").value.trim(),pass=$("#loginPass").value;
@@ -1736,6 +1743,13 @@ $("#demoStudent").onclick=()=>doLoginAs("student@skillbridge.demo","student");
 $("#demoFaculty").onclick=()=>doLoginAs("faculty@skillbridge.demo","faculty");
 $("#demoRecruiter").onclick=()=>doLoginAs("recruiter@skillbridge.demo","recruiter");
 $("#loginBtn").onclick=openLogin;
+document.querySelectorAll(".login-feat").forEach(b=>b.onclick=()=>{
+ window.__pendingView=b.dataset.goto;
+ if(state.session){show(b.dataset.goto);window.__pendingView=null;return;}
+ $("#loginOut").innerHTML="<b>Login to open this feature — you'll land there directly.</b>";
+ $("#loginEmail").focus();
+ document.querySelector(".login-form").scrollIntoView({behavior:"smooth",block:"center"});
+});
 $("#logoutBtn").onclick=()=>{
  delete state.session;save();
  document.body.classList.remove("logged-in");document.body.classList.add("login-mode");
